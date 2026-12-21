@@ -7,6 +7,9 @@
 // Clicking a folder item itself opens the folder (Option: shows it in Finder). AppKit sends no
 // action for items with submenus, so MenuClickWatcher reports the click and the highlighted
 // item decides what was clicked.
+// Right-clicking (or ⌃-clicking) an item shows its commands (ItemContextMenu) as a submenu of
+// that item, so the popup stays open. AppKit cannot track a second menu while one is open, but
+// it does open a submenu that is attached to the highlighted item during tracking.
 
 import AppKit
 import UniformTypeIdentifiers
@@ -23,9 +26,12 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     private var highlightedItem: NSMenuItem?
     /// A folder item clicked during tracking; opened after the menu has closed.
     private var clickedFolder: (url: URL, reveals: Bool)?
-    private lazy var clickWatcher = MenuClickWatcher { [weak self] flags in
-        self?.handleRelease(flags: flags)
-    }
+    /// The item whose submenu is temporarily its command menu, with what to restore.
+    private var commandsAttachment: (item: NSMenuItem, originalSubmenu: NSMenu?, commands: ItemContextMenu)?
+    private lazy var clickWatcher = MenuClickWatcher(
+        onRelease: { [weak self] flags in self?.handleRelease(flags: flags) },
+        onSecondaryPress: { [weak self] in self?.handleSecondaryPress() ?? false }
+    )
 
     private static let iconSize = NSSize(width: 16, height: 16)
 
@@ -43,6 +49,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             rootMenu = nil
             highlightedItem = nil
             clickedFolder = nil
+            commandsAttachment = nil
             isShowing = false
         }
 
@@ -73,6 +80,9 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        if let attached = commandsAttachment?.item, let item, attached.menu === menu, item !== attached {
+            scheduleCommandsRestore()
+        }
         if let item {
             highlightedItem = item
         } else if highlightedItem?.menu === menu {
@@ -92,6 +102,57 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         else { return }
         clickedFolder = (url, flags.contains(.maskAlternate))
         rootMenu?.cancelTracking()
+    }
+
+    /// A secondary click during tracking. If it is over an item of a folder menu that stands for
+    /// a file or folder, attach that item's command menu as its submenu and swallow the click.
+    private func handleSecondaryPress() -> Bool {
+        guard let item = highlightedItem, let url = item.representedObject as? URL,
+              let menu = item.menu, folderByMenu[ObjectIdentifier(menu)] != nil
+        else { return false }
+        if commandsAttachment?.item === item {
+            return true
+        }
+        restoreCommandsSubmenu()
+
+        let commands = ItemContextMenu(url: url)
+        let commandMenu = commands.makeMenu()
+        // Keeps `highlightedItem` following the pointer into the command menu, so that a click
+        // on a command is not taken for a click on the item.
+        commandMenu.delegate = self
+        commandsAttachment = (item, item.submenu, commands)
+        item.submenu = commandMenu
+        AppLog.popup.debug("Commands for \(url.path, privacy: .private)")
+        // A replaced submenu opens at once; a new one on a file item opens on the next mouse
+        // movement, so post one at the pointer's current location.
+        RunLoop.main.perform(inModes: [.common]) {
+            Self.postMouseMovedInPlace()
+        }
+        return true
+    }
+
+    /// Restores after the highlight has moved on, so the item's own submenu does not reopen.
+    private func scheduleCommandsRestore() {
+        RunLoop.main.perform(inModes: [.common]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let attached = self.commandsAttachment?.item,
+                      attached.menu?.highlightedItem !== attached
+                else { return }
+                self.restoreCommandsSubmenu()
+            }
+        }
+    }
+
+    private func restoreCommandsSubmenu() {
+        guard let attachment = commandsAttachment else { return }
+        commandsAttachment = nil
+        attachment.item.submenu = attachment.originalSubmenu
+    }
+
+    nonisolated private static func postMouseMovedInPlace() {
+        guard let location = CGEvent(source: nil)?.location else { return }
+        CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: location, mouseButton: .left)?
+            .post(tap: .cghidEventTap)
     }
 
     // MARK: Building

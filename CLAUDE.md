@@ -17,7 +17,7 @@ The project started with a Finder Sync extension (`folderDig ▸ …` in Finder'
 Finder right-click ──CGEvent tap──▶ folderDig.app as launchd agent   (not sandboxed, LSUIElement)
 Services menu ─────NSServices─────▶   ├ ModifierClickMonitor + FinderItemLocator (AX hit test)
                                       ├ FinderServiceProvider
-                                      ├ PopupMenuController (lazy NSMenu)
+                                      ├ PopupMenuController (lazy NSMenu) + ItemContextMenu
                                       ├ DirectoryScanner + DirectoryListingCache
                                       ├ FolderLinkResolver, EntryOpener
                                       └ SettingsWindowController / SettingsView
@@ -26,7 +26,7 @@ Services menu ─────NSServices─────▶   ├ ModifierClickMon
 ### One executable, two modes (`Sources/FolderDigApp/FolderDigApp.swift`)
 
 - **agent**: launchd starts `Contents/MacOS/folderDig` with `FOLDERDIG_LAUNCHED_BY_LAUNCHD=1` (set in the launchd plist). It installs the modifier-click event tap and stays resident. Reopen (double-clicking the app while the agent runs) shows the settings window.
-- **interactive**: started by the user. It registers the agent (`AgentRegistration.registerIfNeeded()`, `SMAppService.agent`) and shows settings after a 400 ms delay. It quits when the settings window closes. If a Services request arrives during the delay, it shows the popup instead and quits afterwards.
+- **interactive**: started by the user. It registers the agent (`AgentRegistration.registerIfNeeded()`, `SMAppService.agent`) and shows settings after a 400 ms delay. It quits when the settings window closes. If a Services request arrives during the delay, it shows the popup instead and quits afterwards: `terminateWhenIdle()` waits 1 s (async Open With / Move to Trash requests), then polls every 500 ms until no window is visible (Quick Look panel, sharing-service windows).
 - Both modes set `NSApp.servicesProvider`, because Launch Services may route the Services request to either process. Only the agent installs the event tap, so a click is never handled twice.
 
 ### Launchd agent
@@ -60,7 +60,15 @@ Services menu ─────NSServices─────▶   ├ ModifierClickMon
 
 - `NSMenu.popUp(positioning:at:in:)` at the mouse location; folder submenus are filled in `menuNeedsUpdate`.
 - Each folder menu starts with `Open "<name>"` plus an Option-alternate `Show "<name>" in Finder`. `N more items…` opens the folder in Finder.
-- Clicking a folder item itself opens the folder (Option: reveal). AppKit sends no action for items with submenus, so `MenuClickWatcher` (a listen-only session tap, `.tailAppendEventTap`, installed only while `popUp` runs, in either process) reports left/right mouse-up. `menu(_:willHighlight:)` keeps `highlightedItem`; a `nil` highlight clears it only when it comes from the item's own menu, because an opening submenu reports `nil` for itself. On a release over a folder item (`submenu != nil`, `representedObject` = folder URL) the controller calls `cancelTracking()` and opens the folder after `popUp` returns. The modifier-click's own rightMouseUp is swallowed by the agent's head-inserted active tap, so it never reaches the watcher. Keyboard Return on a folder item still only opens the submenu.
+- Clicking a folder item itself opens the folder (Option: reveal). AppKit sends no action for items with submenus, so `MenuClickWatcher` (an active session tap, `.tailAppendEventTap`, installed only while `popUp` runs, in either process) reports left/right mouse-up and passes it on. `menu(_:willHighlight:)` keeps `highlightedItem`; a `nil` highlight clears it only when it comes from the item's own menu, because an opening submenu reports `nil` for itself. On a release over a folder item (`submenu != nil`, `representedObject` = folder URL) the controller calls `cancelTracking()` and opens the folder after `popUp` returns. The modifier-click's own rightMouseUp is swallowed by the agent's head-inserted active tap, so it never reaches the watcher. Keyboard Return on a folder item still only opens the submenu.
+- **Item command menu.** A right mouse down, or a left mouse down with ⌃, is offered to `handleSecondaryPress()`. If the highlighted item belongs to a folder menu (`folderByMenu`) and has a URL `representedObject` (files, folders, links, the `Open "<name>"` header, `N more items…`), the watcher swallows the whole click (down, drags, up) and the controller attaches `ItemContextMenu.makeMenu()` as that item's submenu (`commandsAttachment` keeps the original submenu, `nil` for files). The popup stays open.
+  - AppKit refuses a second menu while one tracks: a nested `NSMenu.popUp` returns `false` at once (measured 2026-12-22). The first version closed the popup and popped the command menu afterwards; the user rejected it because the file list disappeared.
+  - Measured with a test app: replacing the submenu of a highlighted item whose submenu is open closes it and opens the new one at once; a submenu attached to a highlighted item without one opens on the next `mouseMoved`, so the controller posts one at the current pointer location (`postMouseMovedInPlace`, via `RunLoop.main.perform(inModes: [.common])`). Removing an open submenu closes it.
+  - The command menu's delegate is the controller, so `highlightedItem` follows the pointer into it and a click on a command is not taken for a click on the item. When the item's menu highlights another item, `scheduleCommandsRestore()` restores the original submenu on the next run-loop pass, if the item is no longer highlighted.
+  - Commands: Open, Open With ▸ (`NSWorkspace.urlForApplication(toOpen:)` first as "%@ (default)", then `urlsForApplications(toOpen:)` sorted), Show in Finder, Get Info, Quick Look, Copy (`NSURL` on the pasteboard), Copy Path, Share ▸ (`NSSharingServicePicker.standardShareMenuItem`; the picker is kept until the menu closes), Move to Trash (`NSWorkspace.recycle`, no confirmation, like Finder).
+  - Get Info (`EntryOpener.showInfo`) runs an `NSAppleScript` that tells Finder `open information window of (POSIX file … as alias)`; there is no public API. It needs `NSAppleEventsUsageDescription` (Info.plist, localized in `*.lproj/InfoPlist.strings`) and the hardened-runtime entitlement `com.apple.security.automation.apple-events`. Without the Automation permission it only logs an error.
+  - Quick Look: `QuickLookPresenter` (`Sources/FolderDigApp/Popup/QuickLookPresenter.swift`) is the `QLPreviewPanelDataSource`; `AppDelegate` overrides `acceptsPreviewPanelControl` / `begin…` / `endPreviewPanelControl` (nonisolated NSObject methods, so they use `MainActor.assumeIsolated`) and forwards to it.
+  - Finder's real context menu was rejected: there is no public API to show it from another app.
 - Aliases and symbolic links to folders become submenus of the target via `FolderLinkResolver.linkedFolder(of:)`. It checks the entry's type identifier (`com.apple.alias-file` / `public.symlink`) first, so other entries cost no disk access. Loading is lazy, so a link cycle goes only as deep as the user browses.
 
 ### Menu item images on macOS 27
@@ -75,6 +83,13 @@ macOS 27 hides `NSMenuItem.image` by default. NSMenuItem.h says: "AppKit determi
 - Settings are `UserDefaults` keys in `AppSettings` (`Sources/FolderDigApp/Settings/AppSettings.swift`). `SettingsView` binds them with `@AppStorage`, and the agent reads them on every request.
 - The settings window is a fixed 740×420 `HStack` of a sidebar `List` (220 pt, `.listStyle(.sidebar)`) and a grouped `Form` for the selected `SettingsPane` (General, Modifier-Click, Long Press, Popup Menu, Listing), so it fits a 1080p display. The selected pane is stored under `settingsPane`. `SettingsPane.id` must be the pane itself, or `List(selection:)` never shows a selection. `NavigationSplitView` was tried and dropped: it did not keep its column width in this fixed-size window and truncated the pane names. The window has a standard title bar and is opened only by reopening the app.
 
+### App icon
+
+- `Sources/Resources/AppIcon.icon` (Icon Composer format; `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml`; XcodeGen adds it as `wrapper.icon`). actool puts the macOS 26+ icon in `Assets.car` and a masked fallback in `AppIcon.icns` for older systems.
+- The single layer `Assets/folderDig.png` is full-bleed 1024×1024: the rounded body of the artwork `folderDig.png` (repository root) cropped, scaled to 1024 and laid on its own vertical gradient (top `#3157BC`, bottom `#131074`, also the `.icon` fill), so the system's squircle mask cuts it. Specks of alpha ≤ 3 around the body in the source were dropped. `glass` and translucency are off.
+- A classic `AppIcon.appiconset` with the 824-pt body on a 1024 canvas was tried first: macOS 27 shows such an icon small on a gray plate, so it was dropped.
+- `NSWorkspace.icon(forFile:)` on the built app may return a cached icon; to check a new icon, copy the app to a new path and read the icon there.
+
 ### Removed: Finder Sync extension (2026-12-21)
 
 Removed: the `FolderDigFinderSync` target (`FinderSync`, `FinderMenuBuilder`, `MenuActionRegistry`, `AgentClient`), its entitlements and app group, the agent's XPC service (`AgentXPCService`, `FolderDigAgentXPC`, Mach service), `MenuNode`/`MenuPayload`, `DirectoryScanner.buildTree`, the Finder-menu settings (levels, items per folder, items in total) and `FolderDigTeamIdentifier`. Do not reintroduce them without a new decision; the reasons they existed (Finder copies menus, no lazy loading, sandboxed extension reaching the agent) are recorded in docs/plan.md.
@@ -85,8 +100,8 @@ Removed: the `FolderDigFinderSync` target (`FinderSync`, `FinderMenuBuilder`, `M
 | --- | --- | --- |
 | `Sources/FolderDigShared/` | app, tests | `SharedConstants`, `NSMenuItem+VisibleImage`, `Localizable.xcstrings` |
 | `Sources/FolderDigCore/` | app, tests | `ScanOptions`, `DirectoryScanner`, `DirectoryListingCache`, `ModifierClickKeys`, `LongPressTracker` |
-| `Sources/FolderDigApp/` | app | entry point, agent registration, popup, services, settings, opening/link resolution, modifier-click (event tap + AX locator) |
-| `Sources/Resources/` | app | `Info.plist` (`NSServices`, `LSUIElement`), `*.lproj/ServicesMenu.strings` |
+| `Sources/FolderDigApp/` | app | entry point, agent registration, popup (+ item context menu, Quick Look), services, settings, opening/link resolution, modifier-click (event tap + AX locator) |
+| `Sources/Resources/` | app | `Info.plist` (`NSServices`, `LSUIElement`, `NSAppleEventsUsageDescription`), `*.lproj/ServicesMenu.strings`, `*.lproj/InfoPlist.strings`, `AppIcon.icon` |
 | `FolderDigTests/` | tests | scanner, cache and modifier-key tests (compile Core/Shared directly; no host app) |
 
 ## Build and test
@@ -125,6 +140,7 @@ Verified manually by the user after the removal (2026-12-21):
 - Aliases of folders inside the popup open as submenus of the original folder.
 - Modifier-right-click works inside iCloud Drive / `~/Library/CloudStorage` folders.
 - Clicking a folder item in the popup opens it (Option-click reveals it), from both modifier-click and the Services menu (2026-12-22).
+- Item command submenu (2026-12-22): right-clicking a file or folder item keeps the popup open and shows the commands beside the item; moving to another item restores it; the commands work without opening the item itself.
 - Long press (2026-12-22): opens the popup on folders, backgrounds and the desktop; Finder is not left in a drag state; a long press on a selected item's name does not start renaming; plain clicks, double-clicks, drags and rubber-band selection are unaffected.
 
 Verified manually by the user (before the removal, same code paths):

@@ -1,31 +1,45 @@
 // MARK: - MenuClickWatcher.swift
-// Listen-only CGEvent tap that reports mouse-button releases while the popup menu is tracking.
-// AppKit never sends the action of an item that has a submenu, so PopupMenuController uses this
-// to open a folder when its item itself is clicked. It works in both the agent and the
-// interactive instance. Without Accessibility permission the tap is not created, and folder
-// items only open their submenu, as before.
+// CGEvent tap that watches mouse clicks while the popup menu is tracking.
+// - Releases are reported and passed on. AppKit never sends the action of an item that has a
+//   submenu, so PopupMenuController uses this to open a folder when its item itself is clicked.
+// - Secondary presses (right button, or ⌃ + left button) are offered to `onSecondaryPress`. When
+//   it accepts one, the whole click (press, drags, release) is swallowed so the menu never sees
+//   it, and PopupMenuController shows the item's context menu instead.
+// The tap is appended at the tail of the session taps, so clicks the agent's modifier-click tap
+// swallows never reach it. It works in both the agent and the interactive instance. Without
+// Accessibility permission the tap is not created, and the menu behaves as a plain NSMenu.
 
 import AppKit
 
 @MainActor
 final class MenuClickWatcher {
     private let onRelease: @MainActor (CGEventFlags) -> Void
+    private let onSecondaryPress: @MainActor () -> Bool
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    /// The release type that ends a click being swallowed, or `nil` when none is.
+    private var swallowedRelease: CGEventType?
 
-    init(onRelease: @escaping @MainActor (CGEventFlags) -> Void) {
+    init(
+        onRelease: @escaping @MainActor (CGEventFlags) -> Void,
+        onSecondaryPress: @escaping @MainActor () -> Bool
+    ) {
         self.onRelease = onRelease
+        self.onSecondaryPress = onSecondaryPress
     }
 
-    /// Starts reporting releases. Call `stop()` before the watcher is released.
+    /// Starts watching. Call `stop()` before the watcher is released.
     func start() {
         guard tap == nil else { return }
-        let events: [CGEventType] = [.leftMouseUp, .rightMouseUp]
+        let events: [CGEventType] = [
+            .leftMouseDown, .leftMouseDragged, .leftMouseUp,
+            .rightMouseDown, .rightMouseDragged, .rightMouseUp,
+        ]
         let mask = events.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1.rawValue) }
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .tailAppendEventTap,
-            options: .listenOnly,
+            options: .defaultTap,
             eventsOfInterest: mask,
             callback: menuClickWatcherCallback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
@@ -50,19 +64,43 @@ final class MenuClickWatcher {
         CFMachPortInvalidate(tap)
         self.tap = nil
         runLoopSource = nil
+        swallowedRelease = nil
     }
 
-    fileprivate func handle(type: CGEventType, flags: CGEventFlags) {
+    /// Returns `true` to swallow the event.
+    fileprivate func handle(type: CGEventType, flags: CGEventFlags) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let tap {
                 CGEvent.tapEnable(tap: tap, enable: true)
             }
+            return false
+        case .rightMouseDown:
+            return beginSwallowingIfAccepted(until: .rightMouseUp)
+        case .leftMouseDown:
+            // macOS treats ⌃ + left click as a secondary click.
+            guard flags.contains(.maskControl) else { return false }
+            return beginSwallowingIfAccepted(until: .leftMouseUp)
+        case .rightMouseDragged:
+            return swallowedRelease == .rightMouseUp
+        case .leftMouseDragged:
+            return swallowedRelease == .leftMouseUp
         case .leftMouseUp, .rightMouseUp:
+            if swallowedRelease == type {
+                swallowedRelease = nil
+                return true
+            }
             onRelease(flags)
+            return false
         default:
-            break
+            return false
         }
+    }
+
+    private func beginSwallowingIfAccepted(until release: CGEventType) -> Bool {
+        guard swallowedRelease == nil, onSecondaryPress() else { return false }
+        swallowedRelease = release
+        return true
     }
 }
 
@@ -76,8 +114,8 @@ private func menuClickWatcherCallback(
     guard let userInfo else { return Unmanaged.passUnretained(event) }
     let watcher = Unmanaged<MenuClickWatcher>.fromOpaque(userInfo).takeUnretainedValue()
     let flags = event.flags
-    MainActor.assumeIsolated {
+    let swallows = MainActor.assumeIsolated {
         watcher.handle(type: type, flags: flags)
     }
-    return Unmanaged.passUnretained(event)
+    return swallows ? nil : Unmanaged.passUnretained(event)
 }

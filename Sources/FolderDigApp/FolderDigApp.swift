@@ -7,6 +7,7 @@
 // Both modes handle the Services menu entry, because Launch Services may route it to either.
 
 import AppKit
+import Quartz
 
 enum LaunchMode {
     case agent
@@ -104,8 +105,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func handleServiceRequest(for folder: URL) {
         hasHandledServiceRequest = true
         popup.show(for: folder)
-        if mode == .interactive, !settings.isVisible {
+        if mode == .interactive {
+            terminateWhenIdle()
+        }
+    }
+
+    /// Quits the interactive instance once nothing started from the popup needs it: a window
+    /// such as Quick Look or a sharing service, or an Open With or Move to Trash request that is
+    /// still being sent. The settings window, if shown, quits the app when it closes instead.
+    private func terminateWhenIdle() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.idleQuitDelay)
+            while NSApp.windows.contains(where: \.isVisible) {
+                try? await Task.sleep(for: Self.idleQuitPollInterval)
+            }
+            guard let self, !self.settings.isVisible else { return }
             NSApp.terminate(nil)
+        }
+    }
+
+    private static let idleQuitDelay: Duration = .seconds(1)
+    private static let idleQuitPollInterval: Duration = .milliseconds(500)
+
+    // MARK: Quick Look panel controller (found through the responder chain)
+    // These NSObject methods are nonisolated; the panel calls them on the main thread.
+
+    override nonisolated func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool {
+        true
+    }
+
+    override nonisolated func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated {
+            QuickLookPresenter.shared.beginControl(panel)
+        }
+    }
+
+    override nonisolated func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated {
+            QuickLookPresenter.shared.endControl(panel)
         }
     }
 }

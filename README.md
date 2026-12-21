@@ -28,6 +28,17 @@ Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Ins
 - Aliases and symbolic links of folders open as submenus with the original folder's contents. Modifier-right-clicking an alias of a folder shows the original folder.
 - Files, apps, the sidebar and other apps' windows are not affected. Right-clicking them with the keys held shows the usual menu.
 
+### Right-click an item in the popup menu
+
+Right-click (or ⌃-click) a file or folder in the popup menu to show commands for that item in a submenu next to it. The popup stays open, and pointing at another item puts the usual item back:
+
+- **Open**, and **Open With ▸** another app (the default app comes first).
+- **Show in Finder**, **Get Info** and **Quick Look**.
+- **Copy** (paste it in Finder to copy the item) and **Copy Path**.
+- **Share ▸** and **Move to Trash**.
+
+The first time you choose **Get Info**, macOS asks whether folderDig may control Finder. Allow it, because Finder opens the Get Info window.
+
 ### Choose the keys
 
 In the **Modifier-Click** pane of the settings window, choose the keys or turn this off.
@@ -78,6 +89,10 @@ Open folderDig again from the Applications folder to show the settings window. C
 - **Folders in Documents, Desktop or Downloads show "Cannot Read Folder".**
   - Allow folderDig when macOS asks for access.
   - You can also turn folderDig on in **System Settings ▸ Privacy & Security ▸ Files and Folders**.
+- **Get Info does nothing.**
+  - Turn on Finder under folderDig in **System Settings ▸ Privacy & Security ▸ Automation**.
+- **Right-clicking an item in the popup does not show its commands.**
+  - The popup needs **Accessibility** permission for this, as for modifier-click.
 - **The Services item is missing.**
   - Log out and back in after installing.
   - Or check that **Dig into Folder with folderDig** is turned on in **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services**.
