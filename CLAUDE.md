@@ -52,6 +52,7 @@ Services menu ─────NSServices─────▶   ├ ModifierClickMon
   5. An empty list, or the scroll area that holds all columns of a column view (parent `AXBrowser`), returns `nil`, so the click passes through to Finder.
   6. A scroll area without a window ancestor is the desktop, which maps to `~/Desktop`.
 - A clicked item goes through `FolderLinkResolver.folder(for:)` (`Sources/FolderDigApp/Opening/`): folders and symbolic links to folders are used as they are, and a Finder alias whose target is a folder resolves to that target (`URL(resolvingAliasFileAt:options: [.withoutUI, .withoutMounting])`). The background-click path does not resolve aliases. Files and packages resolve to `nil`, so Finder's menu appears as usual.
+- **Long press** (optional, `longPressEnabled` default off, `longPressDuration` 0.3–1.5 s default 0.5; `AppSettings.longPressDuration()` is `nil` when off). A left mouse down without modifiers (`ModifierClickKeys.held(in:).isEmpty`) passes through to Finder and starts a `DispatchWorkItem` timer; `LongPressTracker` (Core, unit-tested) cancels it when the pointer moves more than 3 pt, which is less than Finder's drag threshold. A mouse up or a new mouse down also cancels it. When the timer fires, the button must still be down (`CGEventSource.buttonState`), Finder must be frontmost (keeps the AX hit test out of other apps) and `FinderItemLocator` must find a folder. Then the monitor posts a synthetic `leftMouseUp` with the original click state to Finder's pid (`postToPid`, which bypasses the session taps) so Finder ends its own click/drag tracking, opens the popup, and swallows the real drags until the release (`isSwallowingLongPressDrags`). The real release must pass through: the window server routes mouse events to the window that got the press until it sees the release, so swallowing it left Finder receiving drags once the pointer left the menu (reported by the user on 2026-12-22; the fix was verified by the user the same day). The synthetic `postToPid` release does not reset that routing. Known risk: pausing before a drag opens the popup.
 - `ModifierClickKeys` (in Core, unit-tested) is an `OptionSet` of ⌃⌥⇧⌘fn stored as an `Int`. `matches(_:)` requires exactly the chosen keys among ⌃⌥⇧⌘fn (`.maskSecondaryFn` for fn); an empty set never matches. Caps Lock and similar flags are ignored.
 - Settings: `modifierClickEnabled` (Bool) and `modifierClickKeys` (Int). `AppSettings.modifierClickKeys()` returns `nil` when off or empty. `AppSettings.migrateLegacyModifierSetting(in:)`, called from `registerDefaults`, converts the single-key `modifierClickTrigger` string of earlier builds and removes it.
 
@@ -72,7 +73,7 @@ macOS 27 hides `NSMenuItem.image` by default. NSMenuItem.h says: "AppKit determi
 - `DirectoryEntry.isFolder` is `true` for real folders only; packages, symbolic links and aliases are `false`.
 - `DirectoryListingCache` is an LRU cache (500 directories) keyed by path. Each entry is validated against the directory's `st_mtimespec`.
 - Settings are `UserDefaults` keys in `AppSettings` (`Sources/FolderDigApp/Settings/AppSettings.swift`). `SettingsView` binds them with `@AppStorage`, and the agent reads them on every request.
-- The settings window is a fixed 740×420 `HStack` of a sidebar `List` (220 pt, `.listStyle(.sidebar)`) and a grouped `Form` for the selected `SettingsPane` (General, Modifier-Click, Popup Menu, Listing), so it fits a 1080p display. The selected pane is stored under `settingsPane`. `SettingsPane.id` must be the pane itself, or `List(selection:)` never shows a selection. `NavigationSplitView` was tried and dropped: it did not keep its column width in this fixed-size window and truncated the pane names. The window has a standard title bar and is opened only by reopening the app.
+- The settings window is a fixed 740×420 `HStack` of a sidebar `List` (220 pt, `.listStyle(.sidebar)`) and a grouped `Form` for the selected `SettingsPane` (General, Modifier-Click, Long Press, Popup Menu, Listing), so it fits a 1080p display. The selected pane is stored under `settingsPane`. `SettingsPane.id` must be the pane itself, or `List(selection:)` never shows a selection. `NavigationSplitView` was tried and dropped: it did not keep its column width in this fixed-size window and truncated the pane names. The window has a standard title bar and is opened only by reopening the app.
 
 ### Removed: Finder Sync extension (2026-12-21)
 
@@ -83,7 +84,7 @@ Removed: the `FolderDigFinderSync` target (`FinderSync`, `FinderMenuBuilder`, `M
 | Path | Targets | Contents |
 | --- | --- | --- |
 | `Sources/FolderDigShared/` | app, tests | `SharedConstants`, `NSMenuItem+VisibleImage`, `Localizable.xcstrings` |
-| `Sources/FolderDigCore/` | app, tests | `ScanOptions`, `DirectoryScanner`, `DirectoryListingCache`, `ModifierClickKeys` |
+| `Sources/FolderDigCore/` | app, tests | `ScanOptions`, `DirectoryScanner`, `DirectoryListingCache`, `ModifierClickKeys`, `LongPressTracker` |
 | `Sources/FolderDigApp/` | app | entry point, agent registration, popup, services, settings, opening/link resolution, modifier-click (event tap + AX locator) |
 | `Sources/Resources/` | app | `Info.plist` (`NSServices`, `LSUIElement`), `*.lproj/ServicesMenu.strings` |
 | `FolderDigTests/` | tests | scanner, cache and modifier-key tests (compile Core/Shared directly; no host app) |
@@ -124,6 +125,7 @@ Verified manually by the user after the removal (2026-12-21):
 - Aliases of folders inside the popup open as submenus of the original folder.
 - Modifier-right-click works inside iCloud Drive / `~/Library/CloudStorage` folders.
 - Clicking a folder item in the popup opens it (Option-click reveals it), from both modifier-click and the Services menu (2026-12-22).
+- Long press (2026-12-22): opens the popup on folders, backgrounds and the desktop; Finder is not left in a drag state; a long press on a selected item's name does not start renaming; plain clicks, double-clicks, drags and rubber-band selection are unaffected.
 
 Verified manually by the user (before the removal, same code paths):
 - `Services ▸ Dig into Folder with folderDig` shows the popup inside a Dropbox (File Provider) folder.
@@ -134,6 +136,7 @@ Verified manually by the user (before the removal, same code paths):
 Not yet verified:
 - Symbolic-link submenus inside the popup (aliases are verified).
 - Modifier-click with fn.
+- Long press with a trackpad force click.
 - External volumes.
 
 Note: in zsh, `log` is a shell builtin. Use `/usr/bin/log show` / `/usr/bin/log stream`.

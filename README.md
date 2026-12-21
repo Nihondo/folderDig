@@ -35,6 +35,14 @@ In the **Modifier-Click** pane of the settings window, choose the keys or turn t
 - You can choose any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command and fn, such as ⌥⇧. The click opens the popup only when exactly the chosen keys are held.
 - When the keys include ⌃, a ⌃-click (Control-click with the main button) also opens the popup, because macOS treats it as a right-click.
 
+### Long press (optional)
+
+Turn on **Open with a long press** in the **Long Press** pane, then press and hold the left button on a folder (or a window's background, or the desktop) in Finder. After the hold time (default 0.5 s) the popup menu opens.
+
+- Releasing sooner, or moving the pointer, clicks or drags as usual. If you pause before dragging, the popup may open instead, so a longer hold time can help.
+- Holds with a modifier key (for example ⌘ for multiple selection) are not affected.
+- It needs the same **Accessibility** permission as modifier-right-click.
+
 ### Services menu
 
 Right-click a folder and choose **Services ▸ Dig into Folder with folderDig** to open the same popup menu without the modifier keys.
@@ -52,6 +60,8 @@ Open folderDig again from the Applications folder to show the settings window. C
 | General | Background agent | Shows whether the agent is running, with buttons to fix it. |
 | Modifier-Click | Use modifier-click | Turns modifier-right-click on or off (default on). |
 | | Modifier key | Keys to hold during a right-click: any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command (default) and fn. |
+| Long Press | Open with a long press | Opens the popup when the left button is held on a folder (default off). |
+| | Hold time | How long to hold the button (0.3–1.5 s, default 0.5 s). |
 | Popup Menu | Items per folder | Items listed in each folder of the popup menu (default 500). |
 | | Show icons | Show file icons in the menu. |
 | Listing | Show hidden files | Include files whose names start with a dot and other hidden items. |

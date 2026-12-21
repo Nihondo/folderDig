@@ -31,6 +31,13 @@ struct ModifierClickKeys: OptionSet, Hashable, Sendable {
         return flags
     }
 
+    /// The modifier keys held in `flags`; empty for a click without modifiers.
+    static func held(in flags: CGEventFlags) -> ModifierClickKeys {
+        displayOrder.reduce(into: ModifierClickKeys()) { keys, key in
+            if flags.contains(key.cgFlags) { keys.insert(key) }
+        }
+    }
+
     /// `true` when exactly these keys, and no other modifier, are held. An empty set never matches.
     func matches(_ flags: CGEventFlags) -> Bool {
         guard !isEmpty else { return false }

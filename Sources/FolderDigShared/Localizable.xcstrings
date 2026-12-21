@@ -12,6 +12,16 @@
         }
       }
     },
+    "%@ s" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 秒"
+          }
+        }
+      }
+    },
     "%lld more items…" : {
       "localizations" : {
         "ja" : {
@@ -112,6 +122,26 @@
         }
       }
     },
+    "Hold the left button on a folder (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder でフォルダ（またはウインドウの背景）の上で左ボタンを押し続けると、中身を表示します。それより早く離すか、ポインタを動かした場合は、普段どおりのクリックやドラッグになります。ドラッグの前に止まらないよう注意してください。"
+          }
+        }
+      }
+    },
+    "Hold time" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "押す時間"
+          }
+        }
+      }
+    },
     "Items per folder" : {
       "localizations" : {
         "ja" : {
@@ -128,6 +158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一覧"
+          }
+        }
+      }
+    },
+    "Long Press" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押し"
           }
         }
       }
@@ -208,6 +248,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ログイン項目の設定を開く…"
+          }
+        }
+      }
+    },
+    "Open with a long press" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左ボタンの長押しで開く"
           }
         }
       }

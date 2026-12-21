@@ -3,6 +3,13 @@
 // is swallowed, so Finder shows no menu, and the popup with the folder's contents opens instead.
 // When the keys include ⌃, a ⌃-click (left button) counts as well, because macOS treats it as a
 // secondary click. Other clicks pass through untouched. Requires Accessibility permission.
+//
+// Long press (optional): a plain left press is passed to Finder and timed. If the button is still
+// down and the pointer has not moved when the time is up, and the press is on a Finder folder,
+// Finder gets a synthetic release (so it ends its own click tracking) and the popup opens. Drags
+// until the release are swallowed, so Finder never starts a drag. The real release passes through:
+// the window server routes mouse events to the window that got the press until it sees the
+// release, and a swallowed release left Finder receiving drags once the pointer left the menu.
 
 import AppKit
 import ApplicationServices
@@ -17,6 +24,13 @@ final class ModifierClickMonitor {
     private var isSwallowingRightClick = false
     /// `true` between a swallowed ⌃-leftMouseDown and its leftMouseUp.
     private var isSwallowingLeftClick = false
+    /// A plain left press that may become a long press.
+    private var longPress = LongPressTracker()
+    private var longPressTimer: DispatchWorkItem?
+    /// Click count of the pending press, copied into the synthetic release sent to Finder.
+    private var longPressClickState: Int64 = 1
+    /// `true` after a long press opened the popup, until the button is released.
+    private var isSwallowingLongPressDrags = false
     private var hasPromptedForAccessibility = false
 
     private static let retryInterval: TimeInterval = 3
@@ -31,7 +45,8 @@ final class ModifierClickMonitor {
 
     /// Installs the tap now or, until Accessibility permission is granted, retries periodically.
     func start() {
-        if AppSettings.modifierClickKeys() != nil, !AXIsProcessTrusted(), !hasPromptedForAccessibility {
+        let isAnyTriggerOn = AppSettings.modifierClickKeys() != nil || AppSettings.longPressDuration() != nil
+        if isAnyTriggerOn, !AXIsProcessTrusted(), !hasPromptedForAccessibility {
             hasPromptedForAccessibility = true
             AccessibilityPermission.request()
         }
@@ -95,15 +110,29 @@ final class ModifierClickMonitor {
             return nil
 
         case .leftMouseDown:
-            // Plain clicks leave here after one flag test, without reading the settings.
+            cancelLongPress()
+            isSwallowingLongPressDrags = false
+            // Only ⌃-clicks run the hit test here; plain clicks at most start the long-press timer.
             isSwallowingLeftClick = event.flags.contains(.maskControl)
                 && opensPopup(for: event, isControlClick: true)
-            return isSwallowingLeftClick ? nil : Unmanaged.passUnretained(event)
+            if isSwallowingLeftClick { return nil }
+            beginLongPressIfEnabled(event)
+            return Unmanaged.passUnretained(event)
 
         case .leftMouseDragged:
-            return isSwallowingLeftClick ? nil : Unmanaged.passUnretained(event)
+            if isSwallowingLeftClick || isSwallowingLongPressDrags { return nil }
+            if longPress.isPending, !longPress.move(to: event.location) {
+                cancelLongPress()
+            }
+            return Unmanaged.passUnretained(event)
 
         case .leftMouseUp:
+            cancelLongPress()
+            if isSwallowingLongPressDrags {
+                // Pass the release on; see the file header.
+                isSwallowingLongPressDrags = false
+                return Unmanaged.passUnretained(event)
+            }
             guard isSwallowingLeftClick else { return Unmanaged.passUnretained(event) }
             isSwallowingLeftClick = false
             return nil
@@ -112,6 +141,60 @@ final class ModifierClickMonitor {
             return Unmanaged.passUnretained(event)
         }
     }
+
+    // MARK: Long press
+
+    /// Starts timing a left press without modifiers when long press is on.
+    private func beginLongPressIfEnabled(_ event: CGEvent) {
+        guard ModifierClickKeys.held(in: event.flags).isEmpty,
+              let duration = AppSettings.longPressDuration()
+        else { return }
+        longPress.begin(at: event.location)
+        longPressClickState = event.getIntegerValueField(.mouseEventClickState)
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.longPressTimerFired() }
+        }
+        longPressTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
+    }
+
+    private func cancelLongPress() {
+        longPressTimer?.cancel()
+        longPressTimer = nil
+        longPress.cancel()
+    }
+
+    private func longPressTimerFired() {
+        longPressTimer = nil
+        guard let location = longPress.origin else { return }
+        longPress.cancel()
+        // The press activated the app it landed in, so a frontmost check keeps the AX hit test
+        // out of every other app.
+        guard CGEventSource.buttonState(.combinedSessionState, button: .left),
+              let finder = NSWorkspace.shared.frontmostApplication,
+              finder.bundleIdentifier == FinderItemLocator.finderBundleIdentifier,
+              let folder = FinderItemLocator.folder(at: location)
+        else { return }
+        isSwallowingLongPressDrags = true
+        endFinderClickTracking(pid: finder.processIdentifier, at: location)
+        onFolder(folder)
+    }
+
+    /// Finder saw the button go down and would keep tracking the press (and start a drag) until the
+    /// real release. Send it a matching release now so that it ends its own click and drag
+    /// tracking before the popup opens. Posting to Finder's process bypasses the session taps.
+    private func endFinderClickTracking(pid: pid_t, at location: CGPoint) {
+        guard let release = CGEvent(
+            mouseEventSource: nil,
+            mouseType: .leftMouseUp,
+            mouseCursorPosition: location,
+            mouseButton: .left
+        ) else { return }
+        release.setIntegerValueField(.mouseEventClickState, value: longPressClickState)
+        release.postToPid(pid)
+    }
+
+    // MARK: Modifier-click
 
     /// Schedules the popup and returns `true` when the click's modifiers match the settings and it
     /// lands on a Finder folder. A ⌃-click counts only when the configured keys include ⌃.

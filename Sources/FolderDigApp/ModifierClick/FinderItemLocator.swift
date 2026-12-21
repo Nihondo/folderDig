@@ -8,7 +8,7 @@ import ApplicationServices
 
 @MainActor
 enum FinderItemLocator {
-    private static let finderBundleIdentifier = "com.apple.finder"
+    static let finderBundleIdentifier = "com.apple.finder"
     /// Upper bound for each AX request; the caller runs inside an event tap callback.
     private static let messagingTimeout: Float = 0.2
     private static let maxAncestorLevels = 12

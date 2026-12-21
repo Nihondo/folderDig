@@ -1,5 +1,5 @@
 // MARK: - SettingsView.swift
-// Settings window content: a sidebar of panes (status, modifier-click, popup menu, listing).
+// Settings window content: a sidebar of panes (status, modifier-click, long press, popup menu, listing).
 
 import ServiceManagement
 import SwiftUI
@@ -52,6 +52,7 @@ final class SettingsStatusModel {
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general
     case modifierClick
+    case longPress
     case popupMenu
     case listing
 
@@ -62,6 +63,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .modifierClick: "Modifier-Click"
+        case .longPress: "Long Press"
         case .popupMenu: "Popup Menu"
         case .listing: "Listing"
         }
@@ -71,6 +73,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape"
         case .modifierClick: "command"
+        case .longPress: "hand.tap"
         case .popupMenu: "filemenu.and.selection"
         case .listing: "list.bullet"
         }
@@ -90,6 +93,10 @@ struct SettingsView: View {
         .modifierClickEnabled
     @AppStorage(AppSettings.Key.modifierClickKeys) private var modifierClickKeysRaw = AppSettings.Default
         .modifierClickKeys.rawValue
+    @AppStorage(AppSettings.Key.longPressEnabled) private var isLongPressEnabled = AppSettings.Default
+        .longPressEnabled
+    @AppStorage(AppSettings.Key.longPressDuration) private var longPressDuration = AppSettings.Default
+        .longPressDuration
 
     var body: some View {
         // A plain sidebar list beside the pane. NavigationSplitView did not keep its column width
@@ -127,6 +134,7 @@ struct SettingsView: View {
         switch pane {
         case .general: generalPane
         case .modifierClick: modifierClickPane
+        case .longPress: longPressPane
         case .popupMenu: popupMenuPane
         case .listing: listingPane
         }
@@ -193,18 +201,7 @@ struct SettingsView: View {
             }
             .disabled(!isModifierClickEnabled)
             if isModifierClickEnabled, !modifierClickKeys.isEmpty {
-                LabeledContent("Accessibility") {
-                    HStack {
-                        statusDot(status.isAccessibilityGranted)
-                        Text(status.isAccessibilityGranted ? "Allowed" : "Not allowed")
-                    }
-                }
-                if !status.isAccessibilityGranted {
-                    HStack {
-                        Spacer()
-                        Button("Allow Accessibility…") { status.requestAccessibility() }
-                    }
-                }
+                accessibilityRows
             }
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
@@ -214,6 +211,42 @@ struct SettingsView: View {
                 }
             }
             .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var longPressPane: some View {
+        Section {
+            Toggle("Open with a long press", isOn: $isLongPressEnabled)
+            Stepper(value: $longPressDuration, in: AppSettings.Range.longPressDuration, step: 0.1) {
+                LabeledContent("Hold time") {
+                    Text("\(longPressDuration.formatted(.number.precision(.fractionLength(1)))) s")
+                }
+            }
+            .disabled(!isLongPressEnabled)
+            if isLongPressEnabled {
+                accessibilityRows
+            }
+        } footer: {
+            Text("Hold the left button on a folder (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// Accessibility status and the button to allow it; both click triggers need the permission.
+    @ViewBuilder
+    private var accessibilityRows: some View {
+        LabeledContent("Accessibility") {
+            HStack {
+                statusDot(status.isAccessibilityGranted)
+                Text(status.isAccessibilityGranted ? "Allowed" : "Not allowed")
+            }
+        }
+        if !status.isAccessibilityGranted {
+            HStack {
+                Spacer()
+                Button("Allow Accessibility…") { status.requestAccessibility() }
+            }
         }
     }
 

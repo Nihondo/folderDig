@@ -12,6 +12,8 @@ enum AppSettings {
         static let showsIcons = "showsIcons"
         static let modifierClickEnabled = "modifierClickEnabled"
         static let modifierClickKeys = "modifierClickKeys"
+        static let longPressEnabled = "longPressEnabled"
+        static let longPressDuration = "longPressDuration"
         /// Single-key setting of earlier versions; migrated by `migrateLegacyModifierSetting(in:)`.
         static let legacyModifierClickTrigger = "modifierClickTrigger"
     }
@@ -23,10 +25,13 @@ enum AppSettings {
         static let showsIcons = true
         static let modifierClickEnabled = true
         static let modifierClickKeys = ModifierClickKeys.command
+        static let longPressEnabled = false
+        static let longPressDuration: TimeInterval = 0.5
     }
 
     enum Range {
         static let popupMaxItemsPerFolder = 50...5000
+        static let longPressDuration: ClosedRange<TimeInterval> = 0.3...1.5
     }
 
     static func registerDefaults(in defaults: UserDefaults = .standard) {
@@ -37,6 +42,8 @@ enum AppSettings {
             Key.showsIcons: Default.showsIcons,
             Key.modifierClickEnabled: Default.modifierClickEnabled,
             Key.modifierClickKeys: Default.modifierClickKeys.rawValue,
+            Key.longPressEnabled: Default.longPressEnabled,
+            Key.longPressDuration: Default.longPressDuration,
         ])
         migrateLegacyModifierSetting(in: defaults)
     }
@@ -64,6 +71,12 @@ enum AppSettings {
 
     static func showsIcons(from defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: Key.showsIcons)
+    }
+
+    /// How long the left button must be held on a Finder folder, or `nil` when long press is off.
+    static func longPressDuration(from defaults: UserDefaults = .standard) -> TimeInterval? {
+        guard defaults.bool(forKey: Key.longPressEnabled) else { return nil }
+        return defaults.double(forKey: Key.longPressDuration).clamped(to: Range.longPressDuration)
     }
 
     /// The keys for modifier-click, or `nil` when the feature is off or no key is chosen.
