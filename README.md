@@ -10,8 +10,8 @@ folderDig shows a folder's contents as a menu. Hold a modifier key and right-cli
 
 1. Move `folderDig.app` to the Applications folder and open it. The settings window appears.
 2. If macOS shows "Background Items Added", allow folderDig. You can also turn it on later in **System Settings ▸ General ▸ Login Items & Extensions**. folderDig runs a small background agent that catches the click and shows the menu.
-3. Allow **Accessibility** when macOS asks. You can also click **Allow Accessibility…** in the **Modifier-Click** pane of the settings window and turn on folderDig in **System Settings ▸ Privacy & Security ▸ Accessibility**.
-4. The **General** pane shows a green dot for the background agent, and the **Modifier-Click** pane shows **Allowed** for Accessibility, when everything is ready.
+3. Allow **Accessibility** when macOS asks. You can also click **Allow Accessibility…** in the **Opening** pane of the settings window and turn on folderDig in **System Settings ▸ Privacy & Security ▸ Accessibility**.
+4. The **General** pane shows a green dot for the background agent, and the **Opening** pane shows **Allowed** for Accessibility, when everything is ready.
 
 ## Use
 
@@ -41,14 +41,14 @@ The first time you choose **Get Info**, macOS asks whether folderDig may control
 
 ### Choose the keys
 
-In the **Modifier-Click** pane of the settings window, choose the keys or turn this off.
+In the **Opening** pane of the settings window, choose the keys under **Modifier-Click** or turn this off.
 
 - You can choose any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command and fn, such as ⌥⇧. The click opens the popup only when exactly the chosen keys are held.
 - When the keys include ⌃, a ⌃-click (Control-click with the main button) also opens the popup, because macOS treats it as a right-click.
 
 ### Long press (optional)
 
-Turn on **Open with a long press** in the **Long Press** pane, then press and hold the left button on a folder (or a window's background, or the desktop) in Finder. After the hold time (default 0.5 s) the popup menu opens.
+Turn on **Open with a long press** in the **Opening** pane, then press and hold the left button on a folder (or a window's background, or the desktop) in Finder. After the hold time (default 0.5 s) the popup menu opens.
 
 - Releasing sooner, or moving the pointer, clicks or drags as usual. If you pause before dragging, the popup may open instead, so a longer hold time can help.
 - Holds with a modifier key (for example ⌘ for multiple selection) are not affected.
@@ -69,19 +69,20 @@ Open folderDig again from the Applications folder to show the settings window. C
 | Pane | Setting | Description |
 | --- | --- | --- |
 | General | Background agent | Shows whether the agent is running, with buttons to fix it. |
-| Modifier-Click | Use modifier-click | Turns modifier-right-click on or off (default on). |
+| Opening | Use modifier-click | Turns modifier-right-click on or off (default on). |
 | | Modifier key | Keys to hold during a right-click: any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command (default) and fn. |
-| Long Press | Open with a long press | Opens the popup when the left button is held on a folder (default off). |
+| | Open with a long press | Opens the popup when the left button is held on a folder (default off). |
 | | Hold time | How long to hold the button (0.3–1.5 s, default 0.5 s). |
+| | Accessibility | Shows whether the permission that modifier-click and long press need is allowed, with a button to allow it. |
 | Popup Menu | Items per folder | Items listed in each folder of the popup menu (default 500). |
 | | Show icons | Show file icons in the menu. |
-| Listing | Show hidden files | Include files whose names start with a dot and other hidden items. |
+| | Show hidden files | Include files whose names start with a dot and other hidden items. |
 | | Show folders first | List folders before files. |
 
 ## Troubleshooting
 
 - **Modifier-right-click shows Finder's menu.**
-  - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Modifier-Click** pane of the settings window.
+  - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Opening** pane of the settings window.
   - Hold exactly the keys shown next to **Shortcut** in that pane. An extra key, such as ⇧ with ⌘ alone chosen, shows Finder's menu.
   - If you just allowed Accessibility, wait a few seconds; folderDig picks up the permission automatically.
   - It works on folders, aliases of folders, window backgrounds and the desktop, not on files or the sidebar.

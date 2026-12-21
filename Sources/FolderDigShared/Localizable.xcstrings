@@ -112,6 +112,26 @@
         }
       }
     },
+    "Command" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command キー"
+          }
+        }
+      }
+    },
+    "Control" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control キー"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "ja" : {
@@ -128,6 +148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パス名をコピー"
+          }
+        }
+      }
+    },
+    "Function" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fn キー"
           }
         }
       }
@@ -152,12 +182,12 @@
         }
       }
     },
-    "Hold the keys and right-click a folder (or a window's background) in Finder to show its contents right away instead of Finder's menu. This needs Accessibility permission to intercept the click." : {
+    "Hold the keys and right-click a folder (or a window's background) in Finder to show its contents instead of Finder's menu." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選んだキーを押しながら Finder でフォルダ（またはウインドウの背景）を右クリックすると、Finder のメニューの代わりにフォルダの中身をすぐに表示します。クリックを横取りするため、アクセシビリティの許可が必要です。"
+            "value" : "選んだキーを押しながら Finder でフォルダ（またはウインドウの背景）を右クリックすると、Finder のメニューの代わりにフォルダの中身を表示します。"
           }
         }
       }
@@ -228,6 +258,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "修飾キー＋右クリック"
+          }
+        }
+      }
+    },
+    "Modifier-click and long press need Accessibility permission to intercept clicks in Finder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修飾キー＋右クリックと長押しは、Finder でのクリックを横取りするため、アクセシビリティの許可が必要です。"
           }
         }
       }
@@ -352,6 +392,26 @@
         }
       }
     },
+    "Opening" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開き方"
+          }
+        }
+      }
+    },
+    "Option" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option キー"
+          }
+        }
+      }
+    },
     "Popup Menu" : {
       "localizations" : {
         "ja" : {
@@ -408,6 +468,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダを選択してください。"
+          }
+        }
+      }
+    },
+    "Services" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス"
+          }
+        }
+      }
+    },
+    "Shift" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift キー"
           }
         }
       }
@@ -522,62 +602,12 @@
         }
       }
     },
-    "fn" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fn"
-          }
-        }
-      }
-    },
     "folderDig Settings" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "folderDig 設定"
-          }
-        }
-      }
-    },
-    "⇧ Shift" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⇧ Shift"
-          }
-        }
-      }
-    },
-    "⌃ Control" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌃ Control"
-          }
-        }
-      }
-    },
-    "⌘ Command" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘ Command"
-          }
-        }
-      }
-    },
-    "⌥ Option" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌥ Option"
           }
         }
       }

@@ -1,5 +1,5 @@
 // MARK: - SettingsView.swift
-// Settings window content: a sidebar of panes (status, modifier-click, long press, popup menu, listing).
+// Settings window content: a sidebar of panes (status, ways to open the popup, popup menu contents).
 
 import ServiceManagement
 import SwiftUI
@@ -51,10 +51,8 @@ final class SettingsStatusModel {
 /// A page of the settings window, listed in the sidebar.
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general
-    case modifierClick
-    case longPress
+    case opening
     case popupMenu
-    case listing
 
     /// The pane itself, so that `List(selection:)` binds to `SettingsPane?`.
     var id: Self { self }
@@ -62,20 +60,16 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .general: "General"
-        case .modifierClick: "Modifier-Click"
-        case .longPress: "Long Press"
+        case .opening: "Opening"
         case .popupMenu: "Popup Menu"
-        case .listing: "Listing"
         }
     }
 
     var systemImage: String {
         switch self {
         case .general: "gearshape"
-        case .modifierClick: "command"
-        case .longPress: "hand.tap"
+        case .opening: "cursorarrow.click"
         case .popupMenu: "filemenu.and.selection"
-        case .listing: "list.bullet"
         }
     }
 }
@@ -133,10 +127,8 @@ struct SettingsView: View {
     private func paneContent(_ pane: SettingsPane) -> some View {
         switch pane {
         case .general: generalPane
-        case .modifierClick: modifierClickPane
-        case .longPress: longPressPane
+        case .opening: openingPane
         case .popupMenu: popupMenuPane
-        case .listing: listingPane
         }
     }
 
@@ -167,9 +159,10 @@ struct SettingsView: View {
                 LabeledContent("Items per folder", value: "\(popupMaxItems)")
             }
             Toggle("Show icons", isOn: $showsIcons)
-        } footer: {
-            Text("You can also open the popup from a folder's context menu with Services ▸ Dig into Folder with folderDig. You can assign a shortcut in System Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Services.")
-                .foregroundStyle(.secondary)
+        }
+        Section("Listing") {
+            Toggle("Show hidden files", isOn: $showsHiddenFiles)
+            Toggle("Show folders first", isOn: $foldersFirst)
         }
     }
 
@@ -177,17 +170,18 @@ struct SettingsView: View {
         ModifierClickKeys(rawValue: modifierClickKeysRaw)
     }
 
+    /// Every way to open the popup, with the permission the click triggers share.
     @ViewBuilder
-    private var modifierClickPane: some View {
+    private var openingPane: some View {
         Section {
             Toggle("Use modifier-click", isOn: $isModifierClickEnabled)
             LabeledContent("Modifier key") {
-                VStack(alignment: .leading) {
-                    Toggle("⌃ Control", isOn: keyBinding(.control))
-                    Toggle("⌥ Option", isOn: keyBinding(.option))
-                    Toggle("⇧ Shift", isOn: keyBinding(.shift))
-                    Toggle("⌘ Command", isOn: keyBinding(.command))
-                    Toggle("fn", isOn: keyBinding(.function))
+                HStack(spacing: 12) {
+                    keyCheckbox("⌃", help: "Control", key: .control)
+                    keyCheckbox("⌥", help: "Option", key: .option)
+                    keyCheckbox("⇧", help: "Shift", key: .shift)
+                    keyCheckbox("⌘", help: "Command", key: .command)
+                    keyCheckbox("fn", help: "Function", key: .function)
                 }
                 .toggleStyle(.checkbox)
             }
@@ -200,22 +194,18 @@ struct SettingsView: View {
                 }
             }
             .disabled(!isModifierClickEnabled)
-            if isModifierClickEnabled, !modifierClickKeys.isEmpty {
-                accessibilityRows
-            }
+        } header: {
+            Text("Modifier-Click")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Hold the keys and right-click a folder (or a window's background) in Finder to show its contents right away instead of Finder's menu. This needs Accessibility permission to intercept the click.")
+                Text("Hold the keys and right-click a folder (or a window's background) in Finder to show its contents instead of Finder's menu.")
                 if modifierClickKeys.contains(.control) {
                     Text("With ⌃, a ⌃-click (without the right button) also shows the contents.")
                 }
             }
             .foregroundStyle(.secondary)
         }
-    }
 
-    @ViewBuilder
-    private var longPressPane: some View {
         Section {
             Toggle("Open with a long press", isOn: $isLongPressEnabled)
             Stepper(value: $longPressDuration, in: AppSettings.Range.longPressDuration, step: 0.1) {
@@ -224,30 +214,43 @@ struct SettingsView: View {
                 }
             }
             .disabled(!isLongPressEnabled)
-            if isLongPressEnabled {
-                accessibilityRows
-            }
+        } header: {
+            Text("Long Press")
         } footer: {
             Text("Hold the left button on a folder (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag.")
                 .foregroundStyle(.secondary)
         }
+
+        Section {
+            LabeledContent("Accessibility") {
+                HStack {
+                    statusDot(status.isAccessibilityGranted)
+                    Text(status.isAccessibilityGranted ? "Allowed" : "Not allowed")
+                }
+            }
+            if !status.isAccessibilityGranted {
+                HStack {
+                    Spacer()
+                    Button("Allow Accessibility…") { status.requestAccessibility() }
+                }
+            }
+        } footer: {
+            Text("Modifier-click and long press need Accessibility permission to intercept clicks in Finder.")
+                .foregroundStyle(.secondary)
+        }
+
+        Section("Services") {
+            Text("You can also open the popup from a folder's context menu with Services ▸ Dig into Folder with folderDig. You can assign a shortcut in System Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Services.")
+                .foregroundStyle(.secondary)
+        }
     }
 
-    /// Accessibility status and the button to allow it; both click triggers need the permission.
-    @ViewBuilder
-    private var accessibilityRows: some View {
-        LabeledContent("Accessibility") {
-            HStack {
-                statusDot(status.isAccessibilityGranted)
-                Text(status.isAccessibilityGranted ? "Allowed" : "Not allowed")
-            }
+    /// A compact checkbox for one modifier key; the key's name is its tooltip.
+    private func keyCheckbox(_ symbol: String, help: LocalizedStringKey, key: ModifierClickKeys) -> some View {
+        Toggle(isOn: keyBinding(key)) {
+            Text(verbatim: symbol)
         }
-        if !status.isAccessibilityGranted {
-            HStack {
-                Spacer()
-                Button("Allow Accessibility…") { status.requestAccessibility() }
-            }
-        }
+        .help(help)
     }
 
     /// Binds one checkbox to its bit of the stored key set.
@@ -260,14 +263,6 @@ struct SettingsView: View {
                 modifierClickKeysRaw = keys.rawValue
             }
         )
-    }
-
-    @ViewBuilder
-    private var listingPane: some View {
-        Section {
-            Toggle("Show hidden files", isOn: $showsHiddenFiles)
-            Toggle("Show folders first", isOn: $foldersFirst)
-        }
     }
 
     private func statusDot(_ isOK: Bool) -> some View {
