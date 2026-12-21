@@ -1,0 +1,77 @@
+# folderDig
+
+folderDig shows a folder's contents as a menu. Hold a modifier key and right-click a folder in Finder, then move through its subfolders as submenus and choose a file to open it.
+
+## Requirements
+
+- macOS 14 or later
+
+## Install
+
+1. Move `folderDig.app` to the Applications folder and open it. The settings window appears.
+2. If macOS shows "Background Items Added", allow folderDig. You can also turn it on later in **System Settings ▸ General ▸ Login Items & Extensions**. folderDig runs a small background agent that catches the click and shows the menu.
+3. Allow **Accessibility** when macOS asks. You can also click **Allow Accessibility…** in the **Modifier-Click** pane of the settings window and turn on folderDig in **System Settings ▸ Privacy & Security ▸ Accessibility**.
+4. The **General** pane shows a green dot for the background agent, and the **Modifier-Click** pane shows **Allowed** for Accessibility, when everything is ready.
+
+## Use
+
+### Modifier-right-click a folder
+
+Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Instead of Finder's menu, a popup menu opens with the folder's contents. Right-clicking the background of a Finder window or the desktop shows the contents of that folder.
+
+- Choose a file to open it with its default app.
+- Each folder's menu starts with **Open "name"**, which opens that folder in Finder.
+- Hold **Option** to change **Open** into **Show in Finder**.
+- Folders are read only when you open them, so you can go as deep as you like.
+- **N more items…** appears when a folder has more items than the limit. It opens the folder in Finder.
+- Aliases and symbolic links of folders open as submenus with the original folder's contents. Modifier-right-clicking an alias of a folder shows the original folder.
+- Files, apps, the sidebar and other apps' windows are not affected. Right-clicking them with the keys held shows the usual menu.
+
+### Choose the keys
+
+In the **Modifier-Click** pane of the settings window, choose the keys or turn this off.
+
+- You can choose any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command and fn, such as ⌥⇧. The click opens the popup only when exactly the chosen keys are held.
+- When the keys include ⌃, a ⌃-click (Control-click with the main button) also opens the popup, because macOS treats it as a right-click.
+
+### Services menu
+
+Right-click a folder and choose **Services ▸ Dig into Folder with folderDig** to open the same popup menu without the modifier keys.
+
+- On some macOS versions this item is under **Quick Actions** or appears directly in the menu.
+- To assign a keyboard shortcut, go to **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services ▸ Files and Folders**.
+- In iCloud Drive and cloud storage folders (Dropbox, OneDrive, Google Drive and others), the first listing of a folder may take a few seconds.
+
+## Settings
+
+Open folderDig again from the Applications folder to show the settings window. Choose a pane in the sidebar.
+
+| Pane | Setting | Description |
+| --- | --- | --- |
+| General | Background agent | Shows whether the agent is running, with buttons to fix it. |
+| Modifier-Click | Use modifier-click | Turns modifier-right-click on or off (default on). |
+| | Modifier key | Keys to hold during a right-click: any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command (default) and fn. |
+| Popup Menu | Items per folder | Items listed in each folder of the popup menu (default 500). |
+| | Show icons | Show file icons in the menu. |
+| Listing | Show hidden files | Include files whose names start with a dot and other hidden items. |
+| | Show folders first | List folders before files. |
+
+## Troubleshooting
+
+- **Modifier-right-click shows Finder's menu.**
+  - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Modifier-Click** pane of the settings window.
+  - Hold exactly the keys shown next to **Shortcut** in that pane. An extra key, such as ⇧ with ⌘ alone chosen, shows Finder's menu.
+  - If you just allowed Accessibility, wait a few seconds; folderDig picks up the permission automatically.
+  - It works on folders, aliases of folders, window backgrounds and the desktop, not on files or the sidebar.
+  - Check that the background agent shows a green dot in the **General** pane. If not, click **Re-register Agent**.
+- **Folders in Documents, Desktop or Downloads show "Cannot Read Folder".**
+  - Allow folderDig when macOS asks for access.
+  - You can also turn folderDig on in **System Settings ▸ Privacy & Security ▸ Files and Folders**.
+- **The Services item is missing.**
+  - Log out and back in after installing.
+  - Or check that **Dig into Folder with folderDig** is turned on in **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services**.
+
+## Uninstall
+
+1. Turn off folderDig in **System Settings ▸ General ▸ Login Items & Extensions**.
+2. Move `folderDig.app` to the Trash.

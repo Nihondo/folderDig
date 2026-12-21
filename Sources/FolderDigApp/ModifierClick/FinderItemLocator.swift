@@ -1,0 +1,175 @@
+// MARK: - FinderItemLocator.swift
+// Resolves the Finder folder under a screen point through the Accessibility API.
+// Finder's item elements (icon, list and column views, desktop icons) expose `AXURL`
+// with the item's file URL, verified on macOS 27.2.
+
+import AppKit
+import ApplicationServices
+
+@MainActor
+enum FinderItemLocator {
+    private static let finderBundleIdentifier = "com.apple.finder"
+    /// Upper bound for each AX request; the caller runs inside an event tap callback.
+    private static let messagingTimeout: Float = 0.2
+    private static let maxAncestorLevels = 12
+
+    /// Roles of elements that represent one item but keep its URL on a descendant.
+    private static let itemRowRoles: Set<String> = [kAXRowRole, kAXCellRole]
+    /// Roles of views that list a folder's items; hitting them means the background was clicked.
+    private static let containerRoles: Set<String> = [
+        kAXListRole, kAXOutlineRole, kAXTableRole, kAXGroupRole, kAXScrollAreaRole, kAXBrowserRole,
+    ]
+
+    /// The folder to show for a click at `point` (global, top-left origin), or `nil` when the
+    /// click is not on a Finder folder or a Finder folder view's background.
+    static func folder(at point: CGPoint) -> URL? {
+        let systemWide = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(systemWide, messagingTimeout)
+
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(systemWide, Float(point.x), Float(point.y), &hit) == .success,
+              let hit
+        else { return nil }
+
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(hit, &pid) == .success,
+              NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == finderBundleIdentifier
+        else { return nil }
+
+        return resolveFolder(from: hit)
+    }
+
+    private static func resolveFolder(from hit: AXUIElement) -> URL? {
+        var current: AXUIElement? = hit
+        for _ in 0..<maxAncestorLevels {
+            guard let element = current else { return nil }
+
+            if let url = fileURL(of: element) {
+                return FolderLinkResolver.folder(for: url)
+            }
+            let role = string(element, kAXRoleAttribute) ?? ""
+            if itemRowRoles.contains(role), let url = firstDescendantURL(of: element, maxDepth: 3) {
+                return FolderLinkResolver.folder(for: url)
+            }
+            if role == kAXGroupRole, let url = smallGroupItemURL(element) {
+                // Icon view: a small group wrapping one item's icon and name.
+                return FolderLinkResolver.folder(for: url)
+            }
+            if containerRoles.contains(role) {
+                if isDesktop(element) {
+                    return FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+                }
+                // Column view: the scroll area that holds all columns. Its first items belong to
+                // the leftmost column, not to the empty area that was clicked.
+                if role == kAXScrollAreaRole,
+                   let parent = parent(of: element),
+                   string(parent, kAXRoleAttribute) == kAXBrowserRole {
+                    return nil
+                }
+                if let folder = folderListed(by: element) {
+                    return folder
+                }
+                // A list view without items (an empty folder, a preview column) must not fall
+                // back to an outer view, which would pick a different folder. Groups are only
+                // wrappers, so the search continues above them.
+                if role != kAXGroupRole {
+                    return nil
+                }
+            }
+            current = parent(of: element)
+        }
+        return nil
+    }
+
+    /// The folder whose items a view lists, inferred from the items' URLs. Requires that the
+    /// first items agree on their parent, which rules out the sidebar (mixed locations).
+    private static func folderListed(by container: AXUIElement) -> URL? {
+        var urls: [URL] = []
+        collectURLs(in: container, depth: 0, maxDepth: 5, into: &urls, limit: 8)
+        guard let first = urls.first else { return nil }
+        let parent = first.deletingLastPathComponent().standardizedFileURL
+        let siblings = urls.dropFirst().filter { $0.deletingLastPathComponent().standardizedFileURL == parent }
+        guard urls.count == 1 || !siblings.isEmpty else { return nil }
+        return folderOrNil(parent)
+    }
+
+    private static func smallGroupItemURL(_ group: AXUIElement) -> URL? {
+        let children = self.children(of: group)
+        guard (1...3).contains(children.count) else { return nil }
+        return children.lazy.compactMap(fileURL(of:)).first
+    }
+
+    /// The desktop is a scroll area that has no window ancestor.
+    private static func isDesktop(_ element: AXUIElement) -> Bool {
+        guard string(element, kAXRoleAttribute) == kAXScrollAreaRole else { return false }
+        var current = parent(of: element)
+        while let ancestor = current {
+            if string(ancestor, kAXRoleAttribute) == kAXWindowRole {
+                return false
+            }
+            current = parent(of: ancestor)
+        }
+        return true
+    }
+
+    private static func folderOrNil(_ url: URL) -> URL? {
+        FolderLinkResolver.isFolder(url.path) ? url : nil
+    }
+
+    // MARK: AX helpers
+
+    private static func fileURL(of element: AXUIElement) -> URL? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, kAXURLAttribute as CFString, &value) == .success,
+              let url = value as? URL, url.isFileURL
+        else { return nil }
+        return url
+    }
+
+    private static func firstDescendantURL(of element: AXUIElement, maxDepth: Int) -> URL? {
+        var urls: [URL] = []
+        collectURLs(in: element, depth: 0, maxDepth: maxDepth, into: &urls, limit: 1)
+        return urls.first
+    }
+
+    private static func collectURLs(
+        in element: AXUIElement,
+        depth: Int,
+        maxDepth: Int,
+        into urls: inout [URL],
+        limit: Int
+    ) {
+        guard depth < maxDepth, urls.count < limit else { return }
+        for child in children(of: element) {
+            if let url = fileURL(of: child) {
+                urls.append(url)
+                if urls.count >= limit { return }
+                continue
+            }
+            collectURLs(in: child, depth: depth + 1, maxDepth: maxDepth, into: &urls, limit: limit)
+            if urls.count >= limit { return }
+        }
+    }
+
+    private static func children(of element: AXUIElement) -> [AXUIElement] {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &value) == .success else {
+            return []
+        }
+        return (value as? [AXUIElement]) ?? []
+    }
+
+    private static func parent(of element: AXUIElement) -> AXUIElement? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, kAXParentAttribute as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXUIElementGetTypeID()
+        else { return nil }
+        return (value as! AXUIElement)
+    }
+
+    private static func string(_ element: AXUIElement, _ attribute: String) -> String? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
+        return value as? String
+    }
+}

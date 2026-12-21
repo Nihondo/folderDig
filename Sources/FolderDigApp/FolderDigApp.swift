@@ -1,0 +1,138 @@
+// MARK: - FolderDigApp.swift
+// Entry point. The same executable runs in two modes:
+//  - agent:       started by launchd (SMAppService agent) with FOLDERDIG_LAUNCHED_BY_LAUNCHD=1.
+//                 Runs the modifier-click event tap and stays resident.
+//  - interactive: started by the user. Registers the agent and shows the settings window,
+//                 then quits when the window closes.
+// Both modes handle the Services menu entry, because Launch Services may route it to either.
+
+import AppKit
+
+enum LaunchMode {
+    case agent
+    case interactive
+
+    static var current: LaunchMode {
+        ProcessInfo.processInfo.environment[SharedConstants.launchedByLaunchdEnvironmentKey] == "1"
+            ? .agent : .interactive
+    }
+}
+
+@main
+enum FolderDigMain {
+    @MainActor private static var appDelegate: AppDelegate?
+
+    @MainActor
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate(mode: .current)
+        appDelegate = delegate
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let mode: LaunchMode
+    private let scanner = DirectoryScanner(cache: DirectoryListingCache())
+    private lazy var popup = PopupMenuController(scanner: scanner)
+    private lazy var settings = SettingsWindowController()
+    private var serviceProvider: FinderServiceProvider?
+    private var modifierClickMonitor: ModifierClickMonitor?
+    private var hasHandledServiceRequest = false
+
+    /// Delay before the interactive instance shows settings, so that a launch caused by a
+    /// Services request goes straight to the popup.
+    private static let settingsDelay: Duration = .milliseconds(400)
+
+    init(mode: LaunchMode) {
+        self.mode = mode
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        AppSettings.registerDefaults()
+        NSApp.mainMenu = MainMenuBuilder.makeMainMenu()
+
+        let provider = FinderServiceProvider { [weak self] folder in
+            self?.handleServiceRequest(for: folder)
+        }
+        serviceProvider = provider
+        NSApp.servicesProvider = provider
+
+        switch mode {
+        case .agent:
+            AppLog.lifecycle.notice("Started as agent")
+            startModifierClickMonitor()
+        case .interactive:
+            AppLog.lifecycle.notice("Started interactively")
+            registerAgent()
+            settings.onClose = {
+                NSApp.terminate(nil)
+            }
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: Self.settingsDelay)
+                guard let self, !self.hasHandledServiceRequest else { return }
+                self.settings.show()
+            }
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settings.show()
+        return false
+    }
+
+    /// Only the agent installs the event tap, so that a click is never handled twice.
+    private func startModifierClickMonitor() {
+        let monitor = ModifierClickMonitor { [weak self] folder in
+            self?.popup.show(for: folder)
+        }
+        monitor.start()
+        modifierClickMonitor = monitor
+    }
+
+    private func registerAgent() {
+        do {
+            try AgentRegistration.registerIfNeeded()
+        } catch {
+            AppLog.lifecycle.error("Agent registration failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    private func handleServiceRequest(for folder: URL) {
+        hasHandledServiceRequest = true
+        popup.show(for: folder)
+        if mode == .interactive, !settings.isVisible {
+            NSApp.terminate(nil)
+        }
+    }
+}
+
+/// Invisible main menu (LSUIElement) so that standard key equivalents work in the settings window.
+@MainActor
+enum MainMenuBuilder {
+    static func makeMainMenu() -> NSMenu {
+        let mainMenu = NSMenu()
+
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: String(localized: "Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        appMenu.addItem(withTitle: String(localized: "Quit folderDig"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let appItem = NSMenuItem()
+        appItem.submenu = appMenu
+        mainMenu.addItem(appItem)
+
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let editItem = NSMenuItem()
+        editItem.submenu = editMenu
+        mainMenu.addItem(editItem)
+
+        return mainMenu
+    }
+}

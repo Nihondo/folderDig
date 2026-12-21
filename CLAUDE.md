@@ -1,0 +1,143 @@
+# CLAUDE.md
+
+Guidance for Claude Code and other developers working in this repository.
+
+## Project overview
+
+folderDig shows a folder's contents as a popup `NSMenu` whose submenus are loaded lazily, so it has no depth limit. It is a macOS app (direct distribution, not the Mac App Store) with two entry points:
+
+- **Modifier-right-click** (main route). Right-clicking a Finder folder while holding the configured modifier keys skips Finder's menu and opens the popup.
+- **Services ▸ Dig into Folder with folderDig.** Opens the same popup without modifier keys, and can take a keyboard shortcut.
+
+The project started with a Finder Sync extension (`folderDig ▸ …` in Finder's context menu). It was removed on 2026-12-21 at the user's request; see "Removed: Finder Sync extension" below and [docs/plan.md](docs/plan.md) §0.
+
+## Architecture
+
+```
+Finder right-click ──CGEvent tap──▶ folderDig.app as launchd agent   (not sandboxed, LSUIElement)
+Services menu ─────NSServices─────▶   ├ ModifierClickMonitor + FinderItemLocator (AX hit test)
+                                      ├ FinderServiceProvider
+                                      ├ PopupMenuController (lazy NSMenu)
+                                      ├ DirectoryScanner + DirectoryListingCache
+                                      ├ FolderLinkResolver, EntryOpener
+                                      └ SettingsWindowController / SettingsView
+```
+
+### One executable, two modes (`Sources/FolderDigApp/FolderDigApp.swift`)
+
+- **agent**: launchd starts `Contents/MacOS/folderDig` with `FOLDERDIG_LAUNCHED_BY_LAUNCHD=1` (set in the launchd plist). It installs the modifier-click event tap and stays resident. Reopen (double-clicking the app while the agent runs) shows the settings window.
+- **interactive**: started by the user. It registers the agent (`AgentRegistration.registerIfNeeded()`, `SMAppService.agent`) and shows settings after a 400 ms delay. It quits when the settings window closes. If a Services request arrives during the delay, it shows the popup instead and quits afterwards.
+- Both modes set `NSApp.servicesProvider`, because Launch Services may route the Services request to either process. Only the agent installs the event tap, so a click is never handled twice.
+
+### Launchd agent
+
+- `Sources/LaunchAgents/com.dmng.folderDig.agent.plist` is copied to `Contents/Library/LaunchAgents/` by the `Install Launch Agent plist` post-compile script in `project.yml`, as `SMAppService.agent(plistName:)` requires.
+- Keys used: `BundleProgram`, `RunAtLoad`, `KeepAlive.SuccessfulExit = false`, `LimitLoadToSessionType = Aqua`, `ProcessType = Interactive`. There are no `MachServices`.
+- After changing the plist, re-register the agent (settings ▸ General ▸ **Re-register Agent**). `launchctl kickstart` keeps the old job definition.
+- Identifiers: `SharedConstants.agentLabel` / `agentPlistName` (`com.dmng.folderDig.agent(.plist)`).
+
+### Modifier-click (`Sources/FolderDigApp/ModifierClick/`)
+
+- `ModifierClickMonitor` installs an active `CGEvent` tap (`.cgSessionEventTap`, `.headInsertEventTap`) for right and left mouse down, dragged and up.
+  - Left clicks count only as ⌃-clicks (macOS treats them as secondary clicks) and only when the keys include ⌃. A left mouse down without ⌃ leaves after one flag test, without reading the settings.
+  - Right and left buttons have separate swallow states (`isSwallowingRightClick` / `isSwallowingLeftClick`).
+  - On a match it swallows the whole click and calls `PopupMenuController.show(for:)` asynchronously. Every other event passes through unchanged.
+  - It re-enables itself on `tapDisabledByTimeout` / `tapDisabledByUserInput`.
+- The tap and the AX hit test need **Accessibility** permission. At start the agent prompts once if `AppSettings.modifierClickKeys()` is not `nil`. Until permission is granted, it retries `installTap()` every 3 s. The permission is tied to the code signature, so builds must be team-signed.
+- `FinderItemLocator.folder(at:)` hit-tests with `AXUIElementCopyElementAtPosition` (0.2 s messaging timeout) and accepts only elements owned by Finder. Finder item elements expose `AXURL`, verified on macOS 27.2 for list/column items and desktop icons. The search walks up from the hit element:
+  1. An element with `AXURL` is the item.
+  2. `AXRow` / `AXCell` hold the URL on a descendant.
+  3. A small `AXGroup` with 1–3 children wraps one icon-view item.
+  4. A list container means a background click. The folder is the common parent of the listed items (the first item plus at least one sibling), which rules out the sidebar.
+  5. An empty list, or the scroll area that holds all columns of a column view (parent `AXBrowser`), returns `nil`, so the click passes through to Finder.
+  6. A scroll area without a window ancestor is the desktop, which maps to `~/Desktop`.
+- A clicked item goes through `FolderLinkResolver.folder(for:)` (`Sources/FolderDigApp/Opening/`): folders and symbolic links to folders are used as they are, and a Finder alias whose target is a folder resolves to that target (`URL(resolvingAliasFileAt:options: [.withoutUI, .withoutMounting])`). The background-click path does not resolve aliases. Files and packages resolve to `nil`, so Finder's menu appears as usual.
+- `ModifierClickKeys` (in Core, unit-tested) is an `OptionSet` of ⌃⌥⇧⌘fn stored as an `Int`. `matches(_:)` requires exactly the chosen keys among ⌃⌥⇧⌘fn (`.maskSecondaryFn` for fn); an empty set never matches. Caps Lock and similar flags are ignored.
+- Settings: `modifierClickEnabled` (Bool) and `modifierClickKeys` (Int). `AppSettings.modifierClickKeys()` returns `nil` when off or empty. `AppSettings.migrateLegacyModifierSetting(in:)`, called from `registerDefaults`, converts the single-key `modifierClickTrigger` string of earlier builds and removes it.
+
+### Popup menu (`Sources/FolderDigApp/Popup/PopupMenuController.swift`)
+
+- `NSMenu.popUp(positioning:at:in:)` at the mouse location; folder submenus are filled in `menuNeedsUpdate`.
+- Each folder menu starts with `Open "<name>"` plus an Option-alternate `Show "<name>" in Finder`. `N more items…` opens the folder in Finder.
+- Aliases and symbolic links to folders become submenus of the target via `FolderLinkResolver.linkedFolder(of:)`. It checks the entry's type identifier (`com.apple.alias-file` / `public.symlink`) first, so other entries cost no disk access. Loading is lazy, so a link cycle goes only as deep as the user browses.
+
+### Menu item images on macOS 27
+
+macOS 27 hides `NSMenuItem.image` by default. NSMenuItem.h says: "AppKit determines the visibility of menu item images, and will typically hide images". Always set icons with `NSMenuItem.setAlwaysVisibleImage(_:)` (`Sources/FolderDigShared/NSMenuItem+VisibleImage.swift`), which also sets `preferredImageVisibility = .visible`. Do not assign `item.image` directly.
+
+### Listing and settings
+
+- `DirectoryScanner.listEntries(of:options:)` filters hidden items and sorts (folders first, `localizedStandardCompare`). `ScanOptions` holds only `showsHiddenFiles` and `foldersFirst`.
+- `DirectoryEntry.isFolder` is `true` for real folders only; packages, symbolic links and aliases are `false`.
+- `DirectoryListingCache` is an LRU cache (500 directories) keyed by path. Each entry is validated against the directory's `st_mtimespec`.
+- Settings are `UserDefaults` keys in `AppSettings` (`Sources/FolderDigApp/Settings/AppSettings.swift`). `SettingsView` binds them with `@AppStorage`, and the agent reads them on every request.
+- The settings window is a fixed 740×420 `HStack` of a sidebar `List` (220 pt, `.listStyle(.sidebar)`) and a grouped `Form` for the selected `SettingsPane` (General, Modifier-Click, Popup Menu, Listing), so it fits a 1080p display. The selected pane is stored under `settingsPane`. `SettingsPane.id` must be the pane itself, or `List(selection:)` never shows a selection. `NavigationSplitView` was tried and dropped: it did not keep its column width in this fixed-size window and truncated the pane names. The window has a standard title bar and is opened only by reopening the app.
+
+### Removed: Finder Sync extension (2026-12-21)
+
+Removed: the `FolderDigFinderSync` target (`FinderSync`, `FinderMenuBuilder`, `MenuActionRegistry`, `AgentClient`), its entitlements and app group, the agent's XPC service (`AgentXPCService`, `FolderDigAgentXPC`, Mach service), `MenuNode`/`MenuPayload`, `DirectoryScanner.buildTree`, the Finder-menu settings (levels, items per folder, items in total) and `FolderDigTeamIdentifier`. Do not reintroduce them without a new decision; the reasons they existed (Finder copies menus, no lazy loading, sandboxed extension reaching the agent) are recorded in docs/plan.md.
+
+### Source layout
+
+| Path | Targets | Contents |
+| --- | --- | --- |
+| `Sources/FolderDigShared/` | app, tests | `SharedConstants`, `NSMenuItem+VisibleImage`, `Localizable.xcstrings` |
+| `Sources/FolderDigCore/` | app, tests | `ScanOptions`, `DirectoryScanner`, `DirectoryListingCache`, `ModifierClickKeys` |
+| `Sources/FolderDigApp/` | app | entry point, agent registration, popup, services, settings, opening/link resolution, modifier-click (event tap + AX locator) |
+| `Sources/Resources/` | app | `Info.plist` (`NSServices`, `LSUIElement`), `*.lproj/ServicesMenu.strings` |
+| `FolderDigTests/` | tests | scanner, cache and modifier-key tests (compile Core/Shared directly; no host app) |
+
+## Build and test
+
+Requirements: Xcode 27+, XcodeGen, and an Apple Development certificate. Create `Configurations/DevelopmentTeam.local.xcconfig` (gitignored) containing `DEVELOPMENT_TEAM = <TEAM_ID>`. The build fails early without it, because an ad-hoc signature would lose the Accessibility permission on every build.
+
+```sh
+xcodegen generate
+# Build outside Dropbox: Dropbox adds xattrs that break `codesign --verify --strict`.
+xcodebuild -project folderDig.xcodeproj -scheme folderDig -configuration Debug \
+  -derivedDataPath ~/Library/Developer/Xcode/DerivedData/folderDig-dev -allowProvisioningUpdates build
+xcodebuild -project folderDig.xcodeproj -scheme folderDig -destination 'platform=macOS' \
+  -derivedDataPath ~/Library/Developer/Xcode/DerivedData/folderDig-dev -allowProvisioningUpdates test
+```
+
+The unit tests do not launch the app, so running them never registers the agent. Run `xcodegen generate` after adding or removing source files.
+
+## Development workflow
+
+1. Build, then run `scripts/dev-reset.sh <path>/folderDig.app`. It re-registers the app with lsregister, refreshes the Services menu (`pbs -update`) and restarts the agent.
+2. Open the app once to register the agent. macOS may ask you to allow it under System Settings ▸ General ▸ Login Items & Extensions.
+3. Logs: `/usr/bin/log stream --predicate 'subsystem == "com.dmng.folderDig"' --level debug`. Lifecycle events are logged at `notice`, so `log show` keeps them.
+4. Debugging the agent: use Xcode ▸ Debug ▸ Attach to Process ▸ `folderDig`, picking the process whose path is `Contents/MacOS/folderDig` (started by launchd). Running the scheme from Xcode starts interactive mode, not the agent.
+5. Inspect the agent with `launchctl print gui/$(id -u)/com.dmng.folderDig.agent`.
+
+## Verification status (2026-12-21, macOS 27.2.1)
+
+Verified after removing the Finder Sync extension:
+- 19 unit tests pass; no compiler warnings.
+- The built app has no `PlugIns`, the launchd plist has no `MachServices`, and `codesign --verify --strict --deep` passes outside Dropbox.
+- The agent was re-registered, runs, and installs the event tap. The extension was unregistered with `pluginkit -r`.
+- The settings window shows four panes in Japanese without truncated names.
+
+Verified manually by the user after the removal (2026-12-21):
+- Modifier-right-click opens the popup.
+- Aliases of folders inside the popup open as submenus of the original folder.
+- Modifier-right-click works inside iCloud Drive / `~/Library/CloudStorage` folders.
+
+Verified manually by the user (before the removal, same code paths):
+- `Services ▸ Dig into Folder with folderDig` shows the popup inside a Dropbox (File Provider) folder.
+- After the `preferredImageVisibility` fix, popup menus show icons.
+- ⌘-right-click, ⌥⇧-right-click and ⌃-click (left button) open the popup with the matching key sets. Plain clicks and drags are unaffected.
+- Modifier-right-click on a Finder alias of a folder shows the original folder's contents.
+
+Not yet verified:
+- Symbolic-link submenus inside the popup (aliases are verified).
+- Modifier-click with fn.
+- External volumes.
+
+Note: in zsh, `log` is a shell builtin. Use `/usr/bin/log show` / `/usr/bin/log stream`.
+
+## Conventions
+
+- Swift 6, strict concurrency `complete`, macOS 14.0 deployment target, XcodeGen (`project.yml` is the source of truth; do not edit the `.xcodeproj`).
+- UI strings are English keys in `Sources/FolderDigShared/Localizable.xcstrings`, translated to Japanese. The Services menu title is localized in `Sources/Resources/*.lproj/ServicesMenu.strings`.
+- Update `README.md` and `README_ja.md` together. Update `docs/plan.md` when the design or the verification status changes.

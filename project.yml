@@ -1,0 +1,85 @@
+name: folderDig
+options:
+  bundleIdPrefix: com.dmng.folderDig
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+
+configFiles:
+  Debug: Configurations/DevelopmentTeam.xcconfig
+  Release: Configurations/DevelopmentTeam.xcconfig
+
+targets:
+  # Main app. Runs either as the launchd agent (modifier-click event tap + popup + services)
+  # or as the interactive settings UI, depending on FOLDERDIG_LAUNCHED_BY_LAUNCHD.
+  folderDig:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/FolderDigApp
+      - path: Sources/FolderDigCore
+      - path: Sources/FolderDigShared
+      - path: Sources/Resources
+        excludes:
+          - "Info.plist"
+    postCompileScripts:
+      # SMAppService.agent(plistName:) looks for the plist in Contents/Library/LaunchAgents.
+      # A team-signed build is required: Accessibility permission is tied to the signature,
+      # and an ad-hoc signature would lose it on every build.
+      - name: Install Launch Agent plist
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Sources/LaunchAgents/com.dmng.folderDig.agent.plist
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchAgents/com.dmng.folderDig.agent.plist
+        script: |
+          set -euo pipefail
+          if [ -z "${DEVELOPMENT_TEAM:-}" ]; then
+            echo "error: DEVELOPMENT_TEAM is empty. Create Configurations/DevelopmentTeam.local.xcconfig." >&2
+            exit 1
+          fi
+          DEST="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Library/LaunchAgents"
+          mkdir -p "$DEST"
+          cp "${SRCROOT}/Sources/LaunchAgents/com.dmng.folderDig.agent.plist" "$DEST/"
+          plutil -lint "$DEST/com.dmng.folderDig.agent.plist"
+    settings:
+      base:
+        PRODUCT_NAME: folderDig
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.folderDig
+        INFOPLIST_FILE: Sources/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: folderDig.entitlements
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        INFOPLIST_KEY_CFBundleDisplayName: folderDig
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+    scheme:
+      testTargets:
+        - FolderDigTests
+      gatherCoverageData: true
+
+  # Unit tests compile the Core/Shared sources directly so that running tests never
+  # launches the app (which would register the launchd agent).
+  FolderDigTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: FolderDigTests
+      - path: Sources/FolderDigCore
+      - path: Sources/FolderDigShared
+    settings:
+      base:
+        PRODUCT_NAME: FolderDigTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.folderDig.Tests
+        GENERATE_INFOPLIST_FILE: YES
