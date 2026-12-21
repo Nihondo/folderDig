@@ -4,6 +4,9 @@
 // and by the Services menu entry.
 // Aliases and symbolic links to folders open as submenus of their target; loading is lazy,
 // so a link cycle only goes as deep as the user browses.
+// Clicking a folder item itself opens the folder (Option: shows it in Finder). AppKit sends no
+// action for items with submenus, so MenuClickWatcher reports the click and the highlighted
+// item decides what was clicked.
 
 import AppKit
 import UniformTypeIdentifiers
@@ -15,6 +18,14 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     private var populatedMenus: Set<ObjectIdentifier> = []
     private var iconsByType: [String: NSImage] = [:]
     private(set) var isShowing = false
+    private var rootMenu: NSMenu?
+    /// The item under the pointer, as last reported by `menu(_:willHighlight:)`.
+    private var highlightedItem: NSMenuItem?
+    /// A folder item clicked during tracking; opened after the menu has closed.
+    private var clickedFolder: (url: URL, reveals: Bool)?
+    private lazy var clickWatcher = MenuClickWatcher { [weak self] flags in
+        self?.handleRelease(flags: flags)
+    }
 
     private static let iconSize = NSSize(width: 16, height: 16)
 
@@ -29,13 +40,27 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         defer {
             folderByMenu.removeAll()
             populatedMenus.removeAll()
+            rootMenu = nil
+            highlightedItem = nil
+            clickedFolder = nil
             isShowing = false
         }
 
         let menu = makeFolderMenu(for: folder)
+        rootMenu = menu
         NSApp.activate()
         AppLog.popup.debug("Popup for \(folder.path, privacy: .private)")
+        clickWatcher.start()
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        clickWatcher.stop()
+
+        if let clickedFolder {
+            if clickedFolder.reveals {
+                EntryOpener.reveal(clickedFolder.url)
+            } else {
+                EntryOpener.open(clickedFolder.url)
+            }
+        }
     }
 
     // MARK: NSMenuDelegate
@@ -45,6 +70,28 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         guard !populatedMenus.contains(id), let folder = folderByMenu[id] else { return }
         populatedMenus.insert(id)
         populate(menu, with: folder)
+    }
+
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        if let item {
+            highlightedItem = item
+        } else if highlightedItem?.menu === menu {
+            // The pointer left the item within its own menu. A submenu that opens reports `nil`
+            // for itself; that must not clear its parent item.
+            highlightedItem = nil
+        }
+    }
+
+    // MARK: Clicks on folder items
+
+    /// A mouse button was released during tracking. If it was over a folder item (which has a
+    /// submenu and therefore no action), close the menu and open that folder afterwards.
+    private func handleRelease(flags: CGEventFlags) {
+        guard let item = highlightedItem, item.submenu != nil,
+              let url = item.representedObject as? URL
+        else { return }
+        clickedFolder = (url, flags.contains(.maskAlternate))
+        rootMenu?.cancelTracking()
     }
 
     // MARK: Building
@@ -91,6 +138,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             if entry.isFolder {
                 let item = NSMenuItem(title: entry.name, action: nil, keyEquivalent: "")
                 item.setAlwaysVisibleImage(showsIcons ? icon(for: entry) : nil)
+                item.representedObject = url
                 item.submenu = makeFolderMenu(for: url)
                 menu.addItem(item)
             } else if let target = FolderLinkResolver.linkedFolder(of: entry) {
@@ -99,6 +147,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
                 item.setAlwaysVisibleImage(
                     showsIcons ? NSWorkspace.shared.icon(forFile: entry.path).resized(to: Self.iconSize) : nil
                 )
+                item.representedObject = target
                 item.submenu = makeFolderMenu(for: target)
                 menu.addItem(item)
             } else {

@@ -20,8 +20,9 @@ folderDig shows a folder's contents as a menu. Hold a modifier key and right-cli
 Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Instead of Finder's menu, a popup menu opens with the folder's contents. Right-clicking the background of a Finder window or the desktop shows the contents of that folder.
 
 - Choose a file to open it with its default app.
-- Each folder's menu starts with **Open "name"**, which opens that folder in Finder.
-- Hold **Option** to change **Open** into **Show in Finder**.
+- Click a folder to open it in Finder. Pointing at it without clicking shows its contents as a submenu.
+- Each folder's menu also starts with **Open "name"**, which opens that folder in Finder.
+- Hold **Option** to change **Open** into **Show in Finder**. Option-clicking a folder also shows it in Finder.
 - Folders are read only when you open them, so you can go as deep as you like.
 - **N more items…** appears when a folder has more items than the limit. It opens the folder in Finder.
 - Aliases and symbolic links of folders open as submenus with the original folder's contents. Modifier-right-clicking an alias of a folder shows the original folder.

@@ -59,6 +59,7 @@ Services menu ─────NSServices─────▶   ├ ModifierClickMon
 
 - `NSMenu.popUp(positioning:at:in:)` at the mouse location; folder submenus are filled in `menuNeedsUpdate`.
 - Each folder menu starts with `Open "<name>"` plus an Option-alternate `Show "<name>" in Finder`. `N more items…` opens the folder in Finder.
+- Clicking a folder item itself opens the folder (Option: reveal). AppKit sends no action for items with submenus, so `MenuClickWatcher` (a listen-only session tap, `.tailAppendEventTap`, installed only while `popUp` runs, in either process) reports left/right mouse-up. `menu(_:willHighlight:)` keeps `highlightedItem`; a `nil` highlight clears it only when it comes from the item's own menu, because an opening submenu reports `nil` for itself. On a release over a folder item (`submenu != nil`, `representedObject` = folder URL) the controller calls `cancelTracking()` and opens the folder after `popUp` returns. The modifier-click's own rightMouseUp is swallowed by the agent's head-inserted active tap, so it never reaches the watcher. Keyboard Return on a folder item still only opens the submenu.
 - Aliases and symbolic links to folders become submenus of the target via `FolderLinkResolver.linkedFolder(of:)`. It checks the entry's type identifier (`com.apple.alias-file` / `public.symlink`) first, so other entries cost no disk access. Loading is lazy, so a link cycle goes only as deep as the user browses.
 
 ### Menu item images on macOS 27
@@ -122,6 +123,7 @@ Verified manually by the user after the removal (2026-12-21):
 - Modifier-right-click opens the popup.
 - Aliases of folders inside the popup open as submenus of the original folder.
 - Modifier-right-click works inside iCloud Drive / `~/Library/CloudStorage` folders.
+- Clicking a folder item in the popup opens it (Option-click reveals it), from both modifier-click and the Services menu (2026-12-22).
 
 Verified manually by the user (before the removal, same code paths):
 - `Services ▸ Dig into Folder with folderDig` shows the popup inside a Dropbox (File Provider) folder.

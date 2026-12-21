@@ -22,6 +22,7 @@
 		7E44F11F9FB8E76A1E272862 /* ModifierClickKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */; };
 		850E4CD8496BAA2CAEEF836A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DBF7D5739BEA78CFFD95A770 /* Localizable.xcstrings */; };
 		8A5C6BB663C2B4032A363117 /* DirectoryListingCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8BC95D4B7201B5A0AAC5757 /* DirectoryListingCache.swift */; };
+		8C858DA2CC8621750CDB41F1 /* MenuClickWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */; };
 		8CC71830CCC51C46369B01D1 /* ModifierClickKeysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57114D92B5D021AD36941117 /* ModifierClickKeysTests.swift */; };
 		8DF85BB8EC6C0483E57E0E7E /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B484981A1313CFA55007EF /* AppSettings.swift */; };
 		92C727D4E2E50702721BAA70 /* DirectoryScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8BE438751788DC398CB85E /* DirectoryScanner.swift */; };
@@ -42,6 +43,7 @@
 
 /* Begin PBXFileReference section */
 		180E7DC66B0A8E49E3318227 /* FinderServiceProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderServiceProvider.swift; sourceTree = "<group>"; };
+		317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuClickWatcher.swift; sourceTree = "<group>"; };
 		40832F37F31C75A96A7194A8 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
 		51866B8BC22B6754998EB9D8 /* FolderDigTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FolderDigTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57114D92B5D021AD36941117 /* ModifierClickKeysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierClickKeysTests.swift; sourceTree = "<group>"; };
@@ -212,6 +214,7 @@
 		FD8C683898C65A240AC7E602 /* Popup */ = {
 			isa = PBXGroup;
 			children = (
+				317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */,
 				8F8D114E64A0D85958FF5744 /* PopupMenuController.swift */,
 			);
 			path = Popup;
@@ -371,6 +374,7 @@
 				1FD060B6C3BADA73FA86D884 /* FinderServiceProvider.swift in Sources */,
 				512A2698DE265999489DB25F /* FolderDigApp.swift in Sources */,
 				30190EA6DF1B301DF58ECEEE /* FolderLinkResolver.swift in Sources */,
+				8C858DA2CC8621750CDB41F1 /* MenuClickWatcher.swift in Sources */,
 				7E44F11F9FB8E76A1E272862 /* ModifierClickKeys.swift in Sources */,
 				F12A9628735745CFD4127A6C /* ModifierClickMonitor.swift in Sources */,
 				4CE29826D6127CA41C224170 /* NSMenuItem+VisibleImage.swift in Sources */,
