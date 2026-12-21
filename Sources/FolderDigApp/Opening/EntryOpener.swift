@@ -16,7 +16,8 @@ enum EntryOpener {
     static func open(_ url: URL, withApplicationAt app: URL) {
         NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration()) { _, error in
             if let error {
-                AppLog.lifecycle.error("Failed to open with app: \(error.localizedDescription, privacy: .public)")
+                let nsError = error as NSError
+                AppLog.lifecycle.error("Failed to open with app (\(nsError.domain, privacy: .public) \(nsError.code, privacy: .public)): \(nsError.localizedDescription, privacy: .private)")
             }
         }
     }
@@ -42,7 +43,10 @@ enum EntryOpener {
         var error: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&error)
         if let error {
-            AppLog.lifecycle.error("Get Info failed: \(error, privacy: .public)")
+            // The message can contain the item's path, so only the error number is public.
+            let number = (error[NSAppleScript.errorNumber] as? Int) ?? 0
+            let message = (error[NSAppleScript.errorMessage] as? String) ?? ""
+            AppLog.lifecycle.error("Get Info failed (\(number, privacy: .public)): \(message, privacy: .private)")
         }
     }
 
@@ -50,7 +54,8 @@ enum EntryOpener {
     static func moveToTrash(_ url: URL) {
         NSWorkspace.shared.recycle([url]) { _, error in
             if let error {
-                AppLog.lifecycle.error("Move to Trash failed: \(error.localizedDescription, privacy: .public)")
+                let nsError = error as NSError
+                AppLog.lifecycle.error("Move to Trash failed (\(nsError.domain, privacy: .public) \(nsError.code, privacy: .public)): \(nsError.localizedDescription, privacy: .private)")
             }
         }
     }
