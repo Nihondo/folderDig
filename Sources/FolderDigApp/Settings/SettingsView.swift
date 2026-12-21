@@ -1,5 +1,6 @@
 // MARK: - SettingsView.swift
-// Settings window content: a sidebar of panes (status, ways to open the popup, popup menu contents).
+// Settings window content: a sidebar of panes (status, ways to open the popup, popup menu contents,
+// updates, about).
 
 import ServiceManagement
 import SwiftUI
@@ -53,6 +54,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     case general
     case opening
     case popupMenu
+    case updates
+    case about
 
     /// The pane itself, so that `List(selection:)` binds to `SettingsPane?`.
     var id: Self { self }
@@ -62,6 +65,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: "General"
         case .opening: "Opening"
         case .popupMenu: "Popup Menu"
+        case .updates: "Updates"
+        case .about: "About folderDig"
         }
     }
 
@@ -70,12 +75,15 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: "gearshape"
         case .opening: "cursorarrow.click"
         case .popupMenu: "filemenu.and.selection"
+        case .updates: "arrow.triangle.2.circlepath"
+        case .about: "info.circle"
         }
     }
 }
 
 struct SettingsView: View {
     @State var status: SettingsStatusModel
+    @ObservedObject private var updates = AppUpdateController.shared
 
     @AppStorage("settingsPane") private var selectedPane = SettingsPane.general
     @AppStorage(AppSettings.Key.popupMaxItemsPerFolder) private var popupMaxItems = AppSettings.Default
@@ -83,6 +91,8 @@ struct SettingsView: View {
     @AppStorage(AppSettings.Key.showsHiddenFiles) private var showsHiddenFiles = AppSettings.Default.showsHiddenFiles
     @AppStorage(AppSettings.Key.foldersFirst) private var foldersFirst = AppSettings.Default.foldersFirst
     @AppStorage(AppSettings.Key.showsIcons) private var showsIcons = AppSettings.Default.showsIcons
+    @AppStorage(AppSettings.Key.showsOpenFolderItem) private var showsOpenFolderItem = AppSettings.Default
+        .showsOpenFolderItem
     @AppStorage(AppSettings.Key.modifierClickEnabled) private var isModifierClickEnabled = AppSettings.Default
         .modifierClickEnabled
     @AppStorage(AppSettings.Key.modifierClickKeys) private var modifierClickKeysRaw = AppSettings.Default
@@ -129,6 +139,8 @@ struct SettingsView: View {
         case .general: generalPane
         case .opening: openingPane
         case .popupMenu: popupMenuPane
+        case .updates: updatesPane
+        case .about: aboutPane
         }
     }
 
@@ -159,6 +171,10 @@ struct SettingsView: View {
                 LabeledContent("Items per folder", value: "\(popupMaxItems)")
             }
             Toggle("Show icons", isOn: $showsIcons)
+            Toggle("Show “Open” item for each folder", isOn: $showsOpenFolderItem)
+        } footer: {
+            Text("Without it, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup.")
+                .foregroundStyle(.secondary)
         }
         Section("Listing") {
             Toggle("Show hidden files", isOn: $showsHiddenFiles)
@@ -263,6 +279,80 @@ struct SettingsView: View {
                 modifierClickKeysRaw = keys.rawValue
             }
         )
+    }
+
+    @ViewBuilder
+    private var updatesPane: some View {
+        Section {
+            LabeledContent("Current version", value: Self.versionNumberText)
+            LabeledContent("Last checked") {
+                if let date = updates.lastUpdateCheckDate {
+                    Text(date.formatted(date: .abbreviated, time: .shortened))
+                } else {
+                    Text("Never")
+                }
+            }
+            HStack {
+                Spacer()
+                Button("Check for Updates…") { updates.checkForUpdates() }
+                    .disabled(!updates.canCheckForUpdates)
+            }
+        }
+        Section {
+            Toggle("Check for updates automatically", isOn: Binding(
+                get: { updates.automaticallyChecksForUpdates },
+                set: { updates.setAutomaticallyChecksForUpdates($0) }
+            ))
+            Toggle("Download and install updates automatically", isOn: Binding(
+                get: { updates.automaticallyDownloadsUpdates },
+                set: { updates.setAutomaticallyDownloadsUpdates($0) }
+            ))
+            .disabled(!updates.automaticallyChecksForUpdates || !updates.allowsAutomaticUpdates)
+        } footer: {
+            Text("folderDig checks once a day. An update downloaded automatically is installed when folderDig quits, for example when you log out.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var aboutPane: some View {
+        Section {
+            VStack(spacing: 8) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 96, height: 96)
+                Text(verbatim: "folderDig")
+                    .font(.title)
+                    .bold()
+                Text(Self.versionText)
+                    .foregroundStyle(.secondary)
+                Text("Shows a folder's contents as a menu, right from Finder.")
+                    .multilineTextAlignment(.center)
+                if let copyright = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String {
+                    Text(verbatim: copyright)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Text("Updates are provided with Sparkle.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+        }
+    }
+
+    /// "0.1.0 (1)" from the bundle's version keys.
+    private static var versionNumberText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "-"
+        let build = info?["CFBundleVersion"] as? String ?? "-"
+        return "\(version) (\(build))"
+    }
+
+    /// "Version 0.1.0 (1)".
+    private static var versionText: String {
+        String(localized: "Version \(versionNumberText)")
     }
 
     private func statusDot(_ isOK: Bool) -> some View {

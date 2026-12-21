@@ -50,5 +50,17 @@
 			</array>
 		</dict>
 	</array>
+	<key>SUAllowsAutomaticUpdates</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://products.desireforwealth.com/appcast/folderdig/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>Nd6Rj4yoSVbQKRfsy/IOeS2MdnL9dHTcmsvQCy6Q3MA=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
 </dict>
 </plist>

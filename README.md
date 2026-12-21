@@ -21,7 +21,7 @@ Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Ins
 
 - Choose a file to open it with its default app.
 - Click a folder to open it in Finder. Pointing at it without clicking shows its contents as a submenu.
-- Each folder's menu also starts with **Open "name"**, which opens that folder in Finder.
+- Each folder's menu also starts with **Open "name"**, which opens that folder in Finder. You can hide it in the **Popup Menu** pane.
 - Hold **Option** to change **Open** into **Show in Finder**. Option-clicking a folder also shows it in Finder.
 - Folders are read only when you open them, so you can go as deep as you like.
 - **N more items…** appears when a folder has more items than the limit. It opens the folder in Finder.
@@ -76,8 +76,15 @@ Open folderDig again from the Applications folder to show the settings window. C
 | | Accessibility | Shows whether the permission that modifier-click and long press need is allowed, with a button to allow it. |
 | Popup Menu | Items per folder | Items listed in each folder of the popup menu (default 500). |
 | | Show icons | Show file icons in the menu. |
+| | Show "Open" item for each folder | Start each folder's menu with **Open "name"** (default on). When off, open a folder by clicking its item; the folder the popup was opened for can no longer be opened from the popup. |
 | | Show hidden files | Include files whose names start with a dot and other hidden items. |
 | | Show folders first | List folders before files. |
+| Updates | Check for Updates… | Checks for a new version now. The pane also shows the current version and the last check. |
+| | Check for updates automatically | Checks once a day (default on). |
+| | Download and install updates automatically | Downloads updates in the background and installs them when folderDig quits, for example when you log out (default off). |
+| About folderDig | — | Shows the version and copyright. |
+
+When you install an update, folderDig restarts its background agent by itself.
 
 ## Troubleshooting
 

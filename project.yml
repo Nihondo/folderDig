@@ -20,6 +20,11 @@ configFiles:
   Debug: Configurations/DevelopmentTeam.xcconfig
   Release: Configurations/DevelopmentTeam.xcconfig
 
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    majorVersion: 2.9.1
+
 targets:
   # Main app. Runs either as the launchd agent (modifier-click event tap + popup + services)
   # or as the interactive settings UI, depending on FOLDERDIG_LAUNCHED_BY_LAUNCHD.
@@ -53,6 +58,8 @@ targets:
           mkdir -p "$DEST"
           cp "${SRCROOT}/Sources/LaunchAgents/com.dmng.folderDig.agent.plist" "$DEST/"
           plutil -lint "$DEST/com.dmng.folderDig.agent.plist"
+    dependencies:
+      - package: Sparkle
     settings:
       base:
         PRODUCT_NAME: folderDig

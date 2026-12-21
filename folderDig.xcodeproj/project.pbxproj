@@ -10,6 +10,7 @@
 		01F961368720A9615B50CCA8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DBF7D5739BEA78CFFD95A770 /* Localizable.xcstrings */; };
 		05C0E7B8A32EBCF4EF88B127 /* DirectoryListingCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE5C1F10ED652515BCE7D4E /* DirectoryListingCacheTests.swift */; };
 		0700EC0AE7E172C0D0ADA87B /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72CBB2132549862836A72C20 /* SharedConstants.swift */; };
+		174B9CAF776713BAA4143BCB /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 42C4CB62EC40172566999932 /* Sparkle */; };
 		1FD060B6C3BADA73FA86D884 /* FinderServiceProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180E7DC66B0A8E49E3318227 /* FinderServiceProvider.swift */; };
 		20BCA77EC7211C48F0F63E28 /* ItemContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE3AF2B6BB5244CBC42CDC9 /* ItemContextMenu.swift */; };
 		2146E028EFB7082F43C98BB4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B0BE39EE343B862B701D6CD1 /* InfoPlist.strings */; };
@@ -41,6 +42,7 @@
 		CB9D9FBC20093828A4E8FAB4 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BFCFA84D31B022FD6F7D422 /* SettingsWindowController.swift */; };
 		CEDC9AF55AFDE854626BED36 /* LongPressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D464AC0815E7E2387916133 /* LongPressTracker.swift */; };
 		E81BE1B9EBF0993DE231B8BD /* LongPressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D464AC0815E7E2387916133 /* LongPressTracker.swift */; };
+		EBA3A9DC783E6A7093F62E7F /* AppUpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3740C73F2FA4EE0F2B3B7762 /* AppUpdateController.swift */; };
 		EECBCB5BEB9892685CF6D85F /* QuickLookPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B23F5EA579DFDC440C3113 /* QuickLookPresenter.swift */; };
 		F12A9628735745CFD4127A6C /* ModifierClickMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F860F8F90BB27BB1D3A6A4C3 /* ModifierClickMonitor.swift */; };
 		FA460D225CB8C9D1B2922FEC /* FinderItemLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAA93514C62DF68E509BB65F /* FinderItemLocator.swift */; };
@@ -53,6 +55,7 @@
 		180E7DC66B0A8E49E3318227 /* FinderServiceProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderServiceProvider.swift; sourceTree = "<group>"; };
 		2ED0E2E5397B1AE75DE78E52 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuClickWatcher.swift; sourceTree = "<group>"; };
+		3740C73F2FA4EE0F2B3B7762 /* AppUpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateController.swift; sourceTree = "<group>"; };
 		40832F37F31C75A96A7194A8 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
 		51866B8BC22B6754998EB9D8 /* FolderDigTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FolderDigTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57114D92B5D021AD36941117 /* ModifierClickKeysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierClickKeysTests.swift; sourceTree = "<group>"; };
@@ -86,6 +89,17 @@
 		FA8BE438751788DC398CB85E /* DirectoryScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryScanner.swift; sourceTree = "<group>"; };
 		FBA6E900DD6669D6CB3CF16B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8AE8BA4F9DD1CC3DA9CD54DA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				174B9CAF776713BAA4143BCB /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0403FA8EAB7060B31BFF1C38 /* FolderDigTests */ = {
@@ -203,6 +217,14 @@
 			path = FolderDigShared;
 			sourceTree = "<group>";
 		};
+		D7DEC9B67591EDF31E38424F /* Update */ = {
+			isa = PBXGroup;
+			children = (
+				3740C73F2FA4EE0F2B3B7762 /* AppUpdateController.swift */,
+			);
+			path = Update;
+			sourceTree = "<group>";
+		};
 		E1DB05B0DE032C20CF49751E /* Sources */ = {
 			isa = PBXGroup;
 			children = (
@@ -225,6 +247,7 @@
 				FD8C683898C65A240AC7E602 /* Popup */,
 				87C2AF7196201D6249645109 /* Services */,
 				18C526FA7B70A522E75B073A /* Settings */,
+				D7DEC9B67591EDF31E38424F /* Update */,
 			);
 			path = FolderDigApp;
 			sourceTree = "<group>";
@@ -250,6 +273,7 @@
 				6CBD29D6629F54738ED23B86 /* Sources */,
 				D2AC53E89F7E5BF5BAFA564D /* Install Launch Agent plist */,
 				6D459DEFB52ACE107563CC99 /* Resources */,
+				8AE8BA4F9DD1CC3DA9CD54DA /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -257,6 +281,7 @@
 			);
 			name = folderDig;
 			packageProductDependencies = (
+				42C4CB62EC40172566999932 /* Sparkle */,
 			);
 			productName = folderDig;
 			productReference = AD73A0A3D7AFCAC7AB79610A /* folderDig.app */;
@@ -307,6 +332,9 @@
 			);
 			mainGroup = B9BBE6747729DDB373D0070B;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				671D2F7F34D52F8893543EAE /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4901F4556C0105F87D0E7F9A /* Products */;
 			projectDirPath = "";
@@ -391,6 +419,7 @@
 				FAFE9F671E3C68A2DE768AB5 /* AgentRegistration.swift in Sources */,
 				C07BDAB849B387E1F54E502F /* AppLog.swift in Sources */,
 				8DF85BB8EC6C0483E57E0E7E /* AppSettings.swift in Sources */,
+				EBA3A9DC783E6A7093F62E7F /* AppUpdateController.swift in Sources */,
 				FAB5251B318FBB17ABFEE762 /* DirectoryListingCache.swift in Sources */,
 				CB4C3DC6BE1424AA1D498FEA /* DirectoryScanner.swift in Sources */,
 				961B3459344AE9F2E9FC0875 /* EntryOpener.swift in Sources */,
@@ -671,6 +700,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		671D2F7F34D52F8893543EAE /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.9.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		42C4CB62EC40172566999932 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 671D2F7F34D52F8893543EAE /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8AE76E3D49C02EFBECF963AA /* Project object */;
 }

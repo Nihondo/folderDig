@@ -3,7 +3,8 @@
 //  - agent:       started by launchd (SMAppService agent) with FOLDERDIG_LAUNCHED_BY_LAUNCHD=1.
 //                 Runs the modifier-click event tap and stays resident.
 //  - interactive: started by the user. Registers the agent and shows the settings window,
-//                 then quits when the window closes.
+//                 then quits when the window closes. When Sparkle relaunches the app after an
+//                 update, it restarts the agent instead and quits.
 // Both modes handle the Services menu entry, because Launch Services may route it to either.
 
 import AppKit
@@ -65,9 +66,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch mode {
         case .agent:
             AppLog.lifecycle.notice("Started as agent")
+            UserDefaults.standard.removeObject(forKey: AppUpdateController.restartsAgentAfterUpdateKey)
+            _ = AppUpdateController.shared
             startModifierClickMonitor()
         case .interactive:
+            if UserDefaults.standard.bool(forKey: AppUpdateController.restartsAgentAfterUpdateKey) {
+                restartAgentAfterUpdate()
+                return
+            }
             AppLog.lifecycle.notice("Started interactively")
+            _ = AppUpdateController.shared
             registerAgent()
             settings.onClose = {
                 NSApp.terminate(nil)
@@ -92,6 +100,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         monitor.start()
         modifierClickMonitor = monitor
+    }
+
+    /// Sparkle relaunched the app after an update, so the agent (which quit for the update) is
+    /// not running. Register it again, which starts the updated agent, then quit.
+    private func restartAgentAfterUpdate() {
+        UserDefaults.standard.removeObject(forKey: AppUpdateController.restartsAgentAfterUpdateKey)
+        AppLog.lifecycle.notice("Relaunched after an update; restarting the agent")
+        Task { @MainActor in
+            do {
+                try await AgentRegistration.reregister()
+            } catch {
+                AppLog.lifecycle.error("Agent restart failed: \(error.localizedDescription, privacy: .public)")
+            }
+            NSApp.terminate(nil)
+        }
     }
 
     private func registerAgent() {

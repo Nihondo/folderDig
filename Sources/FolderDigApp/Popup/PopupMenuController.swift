@@ -167,19 +167,9 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
 
     private func populate(_ menu: NSMenu, with folder: URL) {
         let showsIcons = AppSettings.showsIcons()
-        let folderName = DirectoryScanner.displayName(of: folder)
-
-        let openFolder = actionItem(
-            title: String(localized: "Open “\(folderName)”"),
-            url: folder,
-            action: #selector(openItem(_:))
-        )
-        openFolder.setAlwaysVisibleImage(
-            showsIcons ? NSWorkspace.shared.icon(forFile: folder.path).resized(to: Self.iconSize) : nil
-        )
-        menu.addItem(openFolder)
-        menu.addItem(alternateRevealItem(for: folder))
-        menu.addItem(.separator())
+        if AppSettings.showsOpenFolderItem() {
+            addOpenFolderHeader(to: menu, for: folder, showsIcons: showsIcons)
+        }
 
         let entries: [DirectoryEntry]
         do {
@@ -226,6 +216,22 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
                 action: #selector(openItem(_:))
             ))
         }
+    }
+
+    /// `Open "<name>"`, its Option alternate `Show "<name>" in Finder`, and a separator.
+    private func addOpenFolderHeader(to menu: NSMenu, for folder: URL, showsIcons: Bool) {
+        let folderName = DirectoryScanner.displayName(of: folder)
+        let openFolder = actionItem(
+            title: String(localized: "Open “\(folderName)”"),
+            url: folder,
+            action: #selector(openItem(_:))
+        )
+        openFolder.setAlwaysVisibleImage(
+            showsIcons ? NSWorkspace.shared.icon(forFile: folder.path).resized(to: Self.iconSize) : nil
+        )
+        menu.addItem(openFolder)
+        menu.addItem(alternateRevealItem(for: folder))
+        menu.addItem(.separator())
     }
 
     private func actionItem(title: String, url: URL, action: Selector) -> NSMenuItem {

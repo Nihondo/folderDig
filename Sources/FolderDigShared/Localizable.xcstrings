@@ -42,6 +42,16 @@
         }
       }
     },
+    "About folderDig" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "folderDig について"
+          }
+        }
+      }
+    },
     "Accessibility" : {
       "localizations" : {
         "ja" : {
@@ -88,6 +98,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダを読み込めません"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを確認…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを自動的に確認"
           }
         }
       }
@@ -148,6 +178,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パス名をコピー"
+          }
+        }
+      }
+    },
+    "Current version" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のバージョン"
+          }
+        }
+      }
+    },
+    "Download and install updates automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを自動的にダウンロードしてインストール"
           }
         }
       }
@@ -222,6 +272,16 @@
         }
       }
     },
+    "Last checked" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後に確認した日時"
+          }
+        }
+      }
+    },
     "Listing" : {
       "localizations" : {
         "ja" : {
@@ -288,6 +348,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ログイン項目で許可が必要です"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ確認していません"
           }
         }
       }
@@ -552,6 +622,26 @@
         }
       }
     },
+    "Show “Open” item for each folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各フォルダに「開く」項目を表示"
+          }
+        }
+      }
+    },
+    "Shows a folder's contents as a menu, right from Finder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder から、フォルダの中身をそのままメニューで表示します。"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "ja" : {
@@ -572,6 +662,26 @@
         }
       }
     },
+    "Updates" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデート"
+          }
+        }
+      }
+    },
+    "Updates are provided with Sparkle." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートには Sparkle を使用しています。"
+          }
+        }
+      }
+    },
     "Use modifier-click" : {
       "localizations" : {
         "ja" : {
@@ -582,12 +692,32 @@
         }
       }
     },
+    "Version %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン %@"
+          }
+        }
+      }
+    },
     "With ⌃, a ⌃-click (without the right button) also shows the contents." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌃ を含む場合は、⌃＋クリック（右ボタンなし）でも中身を表示します。"
+          }
+        }
+      }
+    },
+    "Without it, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにした場合、フォルダはその項目をクリックして開きます。ポップアップを開いた元のフォルダは、ポップアップからは開けなくなります。"
           }
         }
       }
@@ -608,6 +738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "folderDig 設定"
+          }
+        }
+      }
+    },
+    "folderDig checks once a day. An update downloaded automatically is installed when folderDig quits, for example when you log out." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認は 1 日に 1 回行います。自動的にダウンロードしたアップデートは、ログアウト時など folderDig が終了するときにインストールされます。"
           }
         }
       }

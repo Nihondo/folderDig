@@ -10,6 +10,7 @@ enum AppSettings {
         static let showsHiddenFiles = "showsHiddenFiles"
         static let foldersFirst = "foldersFirst"
         static let showsIcons = "showsIcons"
+        static let showsOpenFolderItem = "showsOpenFolderItem"
         static let modifierClickEnabled = "modifierClickEnabled"
         static let modifierClickKeys = "modifierClickKeys"
         static let longPressEnabled = "longPressEnabled"
@@ -23,6 +24,7 @@ enum AppSettings {
         static let showsHiddenFiles = false
         static let foldersFirst = true
         static let showsIcons = true
+        static let showsOpenFolderItem = true
         static let modifierClickEnabled = true
         static let modifierClickKeys = ModifierClickKeys.command
         static let longPressEnabled = false
@@ -40,6 +42,7 @@ enum AppSettings {
             Key.showsHiddenFiles: Default.showsHiddenFiles,
             Key.foldersFirst: Default.foldersFirst,
             Key.showsIcons: Default.showsIcons,
+            Key.showsOpenFolderItem: Default.showsOpenFolderItem,
             Key.modifierClickEnabled: Default.modifierClickEnabled,
             Key.modifierClickKeys: Default.modifierClickKeys.rawValue,
             Key.longPressEnabled: Default.longPressEnabled,
@@ -71,6 +74,11 @@ enum AppSettings {
 
     static func showsIcons(from defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: Key.showsIcons)
+    }
+
+    /// Whether each folder menu starts with `Open "<name>"` (and its Option alternate).
+    static func showsOpenFolderItem(from defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Key.showsOpenFolderItem)
     }
 
     /// How long the left button must be held on a Finder folder, or `nil` when long press is off.
