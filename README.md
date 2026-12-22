@@ -1,109 +1,150 @@
 # folderDig
 
-folderDig shows a folder's contents as a menu. Hold a modifier key and right-click a folder in Finder, then move through its subfolders as submenus and choose a file to open it.
+![folderDig](./images/folderDig_lead.png)
+
+[日本語版 README](README_ja.md)
+
+folderDig lets you browse a folder's contents as a popup menu right in Finder. Press and hold the left mouse button—or hold a modifier key and right-click—on a folder to walk through its subfolders as submenus and open or act on files without opening new Finder windows.
+
+- **Open in place** — Trigger the popup with a left-button long press, a modifier-right-click, or the Services menu.
+- **Browse as deep as you like** — Subfolders load only when you point at them. Folder aliases and symbolic links expand to their target folders.
+- **Works across Finder** — Open menus from folders, window backgrounds, the desktop, and folders or volumes in the Finder sidebar.
+- **Act on items directly** — Open files, reveal items in Finder with Option, or right-click any item in the popup for Open With, Quick Look, Get Info, Copy Path, Share, and Move to Trash.
 
 ## Requirements
 
 - macOS 14 or later
 
-## Install
+## Install & Setup
 
-1. Move `folderDig.app` to the Applications folder and open it. The settings window appears.
-2. If macOS shows "Background Items Added", allow folderDig. You can also turn it on later in **System Settings ▸ General ▸ Login Items & Extensions**. folderDig runs a small background agent that catches the click and shows the menu.
+1. Move `folderDig.app` to the **Applications** folder and open it. The settings window opens.
+2. When macOS shows **"Background Items Added"**, allow folderDig. You can also turn it on later in **System Settings ▸ General ▸ Login Items & Extensions**. folderDig runs a small background agent that listens for your trigger and shows the popup menu.
 3. Allow **Accessibility** when macOS asks. You can also click **Allow Accessibility…** in the **Opening** pane of the settings window and turn on folderDig in **System Settings ▸ Privacy & Security ▸ Accessibility**.
-4. The **General** pane shows a green dot for the background agent, and the **Opening** pane shows **Allowed** for Accessibility, when everything is ready.
+4. Check that everything is ready: the **General** pane shows a green dot (**Running**) for the background agent, and the **Opening** pane shows a green dot (**Allowed**) for Accessibility.
+5. **To use long press (recommended main trigger):** open the **Opening** pane and turn on **Open with a long press** (it is off by default; modifier-right-click is on by default).
 
-## Use
+> folderDig has no Dock icon or menu bar icon. To open the settings window again at any time, open `folderDig.app` from the Applications folder. Closing the settings window leaves the background agent running.
 
-### Modifier-right-click a folder
+## Opening the Popup Menu
 
-Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Instead of Finder's menu, a popup menu opens with the folder's contents. Right-clicking the background of a Finder window or the desktop shows the contents of that folder. Right-clicking a folder or volume in the Finder sidebar (for example Documents, iCloud Drive or Dropbox) shows its contents too.
+### Where it works
 
-- Choose a file to open it with its default app.
-- Click a folder to open it in Finder. Pointing at it without clicking shows its contents as a submenu.
-- Each folder's menu also starts with **Open "name"**, which opens that folder in Finder. You can hide it in the **Popup Menu** pane.
-- Hold **Option** to change **Open** into **Show in Finder**. Option-clicking a folder also shows it in Finder.
-- Folders are read only when you open them, so you can go as deep as you like.
-- **N more items…** appears when a folder has more items than the limit. It opens the folder in Finder.
-- Aliases and symbolic links of folders open as submenus with the original folder's contents. Modifier-right-clicking an alias of a folder shows the original folder.
-- Files, apps, sidebar items that are not folders (Recents, AirDrop, tags, devices, network) and other apps' windows are not affected. Right-clicking them with the keys held shows the usual menu.
+Long press and modifier-right-click work on:
 
-### Right-click an item in the popup menu
+- **Folders** in Finder (icon, list, and column views, as well as folders on the desktop)
+- **Aliases and symbolic links to folders** (shows the original folder's contents)
+- **Finder window backgrounds and the desktop** (shows the contents of that folder or Desktop)
+- **Folders and volumes in the Finder sidebar** (Favorites, iCloud Drive, Dropbox and other cloud folders, and mounted disks)
 
-Right-click (or ⌃-click) a file or folder in the popup menu to show commands for that item in a submenu next to it. The popup stays open, and pointing at another item puts the usual item back:
+They do **not** affect files, apps, non-folder sidebar items (Recents, AirDrop, tags, devices, network), or other apps' windows—normal clicking and Finder's usual context menu continue to work as expected.
 
-- **Open**, and **Open With ▸** another app (the default app comes first).
-- **Show in Finder**, **Get Info** and **Quick Look**.
-- **Copy** (paste it in Finder to copy the item) and **Copy Path**.
-- **Share ▸** and **Move to Trash**.
+### 1. Long press (left button)
 
-The first time you choose **Get Info**, macOS asks whether folderDig may control Finder. Allow it, because Finder opens the Get Info window.
+1. In the **Opening** pane of the settings window, turn on **Open with a long press** (default: off).
+2. In Finder, press and hold the left mouse button on a folder, window background, desktop, or sidebar folder.
+3. Keep the pointer still for the **Hold time** (0.3–1.5 s, default: 0.5 s) and the popup menu opens.
 
-### Choose the keys
+Tips:
+- Releasing sooner or moving the pointer clicks or drags as usual. If you pause briefly before dragging and the popup opens unintentionally, increase **Hold time** in the **Opening** pane.
+- Holding a modifier key while pressing (for example, ⌘ to select multiple items) does not trigger a long press.
+- Requires **Accessibility** permission.
 
-In the **Opening** pane of the settings window, choose the keys under **Modifier-Click** or turn this off.
+### 2. Modifier-right-click
 
-- You can choose any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command and fn, such as ⌥⇧. The click opens the popup only when exactly the chosen keys are held.
-- When the keys include ⌃, a ⌃-click (Control-click with the main button) also opens the popup, because macOS treats it as a right-click.
+Enabled by default with **Command (⌘)**.
 
-### Long press (optional)
+1. Hold **⌘** (or your chosen keys) and right-click a supported folder or area in Finder.
+2. Instead of Finder's usual menu, folderDig's popup menu opens with the folder's contents.
 
-Turn on **Open with a long press** in the **Opening** pane, then press and hold the left button on a folder (or a window's background, the desktop, or a folder in the sidebar) in Finder. After the hold time (default 0.5 s) the popup menu opens.
+Customizing the keys:
+- Open the **Opening** pane and configure **Modifier-Click** (or turn **Use modifier-click** off).
+- Combine any of **⌃ Control**, **⌥ Option**, **⇧ Shift**, **⌘ Command**, and **fn** (for example, `⌥⇧`). The popup opens only when the **exact** chosen keys are held—pressing extra modifier keys shows Finder's usual menu.
+- When your combination includes **⌃**, a **⌃-click** (Control + left button) also opens the popup, since macOS treats ⌃-click as a secondary click.
+- Requires **Accessibility** permission.
 
-- Releasing sooner, or moving the pointer, clicks or drags as usual. If you pause before dragging, the popup may open instead, so a longer hold time can help.
-- Holds with a modifier key (for example ⌘ for multiple selection) are not affected.
-- It needs the same **Accessibility** permission as modifier-right-click.
+### 3. Services menu (no Accessibility permission required)
 
-### Services menu
+You can also open the popup from Finder's standard context menu without using long press or modifier keys:
 
-Right-click a folder and choose **Services ▸ Dig into Folder with folderDig** to open the same popup menu without the modifier keys.
+1. Right-click a folder in Finder and choose **Services ▸ Dig into Folder with folderDig** (depending on your macOS version, it may appear under **Quick Actions** or directly in the context menu).
+2. To assign a keyboard shortcut, go to **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services ▸ Files and Folders**.
 
-- On some macOS versions this item is under **Quick Actions** or appears directly in the menu.
-- To assign a keyboard shortcut, go to **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services ▸ Files and Folders**.
-- In iCloud Drive and cloud storage folders (Dropbox, OneDrive, Google Drive and others), the first listing of a folder may take a few seconds.
+## Using the Popup Menu
+
+### Browsing and opening items
+
+| Action | Result |
+| --- | --- |
+| Point at a folder | Opens its contents as a submenu. Folders load lazily, so you can browse any depth. Folder aliases and symbolic links also open as submenus. |
+| Click a file | Opens the file with its default app. |
+| Click a folder | Opens that folder in Finder (requires **Accessibility** permission). |
+| Choose **Open "name"** at the top of a folder menu | Opens that folder in Finder. You can hide this item in the **Popup Menu** pane. |
+| Hold **Option (⌥)** | Switches **Open** to **Show "name" in Finder**. Option-clicking a folder item also reveals it in Finder. |
+| Click **N more items…** | Shown when a folder exceeds the item limit (default: 500). Opens the folder in Finder. |
+
+- Empty folders show **No Items**; folders without read permission show **Cannot Read Folder**.
+- In iCloud Drive and cloud storage folders (Dropbox, OneDrive, Google Drive, etc.), the first listing of a folder may take a few seconds.
+
+### Right-clicking an item inside the popup (item actions)
+
+Right-click (or **⌃-click**) any file or folder inside the popup menu to open an action submenu next to it while keeping the popup open. Pointing at another item restores the normal menu.
+
+- **Open** — Opens the item with its default app.
+- **Open With ▸** — Opens the item with another app (the default app appears first).
+- **Show in Finder** — Reveals and selects the item in Finder.
+- **Get Info** — Opens Finder's Get Info window. The first time you use this, macOS asks whether folderDig may control Finder; allow it so Finder can open the window.
+- **Quick Look** — Previews the item in Quick Look.
+- **Copy** — Copies the item so you can paste it in Finder.
+- **Copy Path** — Copies the full file path as text.
+- **Share ▸** — Opens macOS sharing options.
+- **Move to Trash** — Moves the item to the Trash immediately, just like Finder's Move to Trash.
+
+> Item actions inside the popup menu require **Accessibility** permission.
 
 ## Settings
 
-Open folderDig again from the Applications folder to show the settings window. Choose a pane in the sidebar.
+Open `folderDig.app` from the Applications folder to show the settings window, then choose a pane from the sidebar.
 
 | Pane | Setting | Description |
 | --- | --- | --- |
-| General | Background agent | Shows whether the agent is running, with buttons to fix it. |
-| Opening | Use modifier-click | Turns modifier-right-click on or off (default on). |
-| | Modifier key | Keys to hold during a right-click: any combination of ⌃ Control, ⌥ Option, ⇧ Shift, ⌘ Command (default) and fn. |
-| | Open with a long press | Opens the popup when the left button is held on a folder (default off). |
-| | Hold time | How long to hold the button (0.3–1.5 s, default 0.5 s). |
-| | Accessibility | Shows whether the permission that modifier-click and long press need is allowed, with a button to allow it. |
-| Popup Menu | Items per folder | Items listed in each folder of the popup menu (default 500). |
-| | Show icons | Show file icons in the menu. |
-| | Show "Open" item for each folder | Start each folder's menu with **Open "name"** (default on). When off, open a folder by clicking its item; the folder the popup was opened for can no longer be opened from the popup. |
-| | Show hidden files | Include files whose names start with a dot and other hidden items. |
-| | Show folders first | List folders before files. |
-| Updates | Check for Updates… | Checks for a new version now. The pane also shows the current version and the last check. |
-| | Check for updates automatically | Checks once a day (default on). |
-| | Download and install updates automatically | Downloads updates in the background and installs them when folderDig quits, for example when you log out (default off). |
-| About folderDig | — | Shows the version and copyright. |
+| **General** | Background agent | Shows whether the agent is running, with **Open Login Items Settings…** and **Re-register Agent** buttons. |
+| **Opening** | Use modifier-click | Turns modifier-right-click on or off (default: on). |
+| | Modifier key | Keys to hold during a right-click: any combination of ⌃, ⌥, ⇧, ⌘ (default), and fn. **Shortcut** displays the active combination. |
+| | Open with a long press | Opens the popup by holding the left button on a folder (default: off). |
+| | Hold time | How long to hold the left button before the popup opens (0.3–1.5 s, default: 0.5 s). |
+| | Accessibility | Shows whether Accessibility permission is allowed, with an **Allow Accessibility…** button when needed. |
+| | Services | Explains how to open folderDig from the Services menu and assign a keyboard shortcut. |
+| **Popup Menu** | Items per folder | Maximum items listed per folder in the popup menu (50–5000, default: 500). |
+| | Show icons | Shows file and folder icons in the menu (default: on). |
+| | Show “Open” item for each folder | Starts each folder menu with **Open "name"** (default: on). When off, click a folder item directly to open it; the folder the popup was opened for can no longer be opened from the popup. |
+| | Show hidden files | Includes hidden files and folders such as dotfiles (default: off). |
+| | Show folders first | Lists folders before files (default: on). |
+| **Updates** | Check for Updates… | Checks for a new version immediately. Also displays the current version and last check date. |
+| | Check for updates automatically | Checks once a day (default: on). |
+| | Download and install updates automatically | Downloads updates in the background and installs them when folderDig quits, such as on log out (default: off). |
+| **About folderDig** | — | Shows the app version, copyright, and Sparkle notice. |
 
-When you install an update, folderDig restarts its background agent by itself.
+When an update is installed, folderDig automatically restarts its background agent.
 
 ## Troubleshooting
 
+- **Long press does not open the popup.**
+  - Check that **Open with a long press** is turned on (it is off by default) and **Accessibility** shows **Allowed** in the **Opening** pane.
+  - Keep the pointer still for the full **Hold time** without holding any modifier keys.
+  - Make sure you are pressing on a supported target (a folder, folder alias, window background, desktop, or sidebar folder) and that the background agent shows a green dot in the **General** pane.
 - **Modifier-right-click shows Finder's menu.**
-  - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Opening** pane of the settings window.
-  - Hold exactly the keys shown next to **Shortcut** in that pane. An extra key, such as ⇧ with ⌘ alone chosen, shows Finder's menu.
-  - If you just allowed Accessibility, wait a few seconds; folderDig picks up the permission automatically.
-  - It works on folders, aliases of folders, window backgrounds, the desktop and folders in the sidebar, not on files or other sidebar items.
+  - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Opening** pane.
+  - Hold the **exact** keys shown next to **Shortcut** (holding an extra key, such as ⇧ when only ⌘ is set, shows Finder's menu).
+  - If you just allowed Accessibility, wait a few seconds—folderDig detects the permission automatically.
   - Check that the background agent shows a green dot in the **General** pane. If not, click **Re-register Agent**.
-- **Folders in Documents, Desktop or Downloads show "Cannot Read Folder".**
-  - Allow folderDig when macOS asks for access.
-  - You can also turn folderDig on in **System Settings ▸ Privacy & Security ▸ Files and Folders**.
+- **Clicking a folder item or right-clicking an item in the popup does nothing.**
+  - Both features require **Accessibility** permission, even when the popup was opened via the Services menu.
+- **Folders in Documents, Desktop, or Downloads show "Cannot Read Folder".**
+  - Allow access when macOS prompts, or turn on folderDig in **System Settings ▸ Privacy & Security ▸ Files and Folders**.
 - **Get Info does nothing.**
-  - Turn on Finder under folderDig in **System Settings ▸ Privacy & Security ▸ Automation**.
-- **Right-clicking an item in the popup does not show its commands.**
-  - The popup needs **Accessibility** permission for this, as for modifier-click.
-- **The Services item is missing.**
-  - Log out and back in after installing.
-  - Or check that **Dig into Folder with folderDig** is turned on in **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services**.
+  - Turn on **Finder** under **folderDig** in **System Settings ▸ Privacy & Security ▸ Automation**.
+- **The Services menu item is missing.**
+  - Log out and back in after installing, or check that **Dig into Folder with folderDig** is enabled in **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services**.
 
 ## Uninstall
 
