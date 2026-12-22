@@ -134,7 +134,7 @@ The product page, manual and appcast live in the sibling repository `../products
 
 1. Bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml` (first release: 0.9.0), then `xcodegen generate`.
 2. Archive in Xcode, sign with Developer ID Application, notarize, and zip the app as `folderDig.zip`.
-3. The `products` pipeline downloads `https://github.com/Nihondo/folderDig/releases/latest/download/folderDig.zip` and reads release notes through the GitHub API without authentication, so the repository must be **public** before the first release (it is private as of 2026-12-22).
+3. The `products` pipeline downloads `https://github.com/Nihondo/folderDig/releases/latest/download/folderDig.zip` and reads release notes through the GitHub API without authentication, so the repository must stay **public** (made public on 2026-12-22 for v0.9.0).
 4. Create a GitHub Release tagged `v<MARKETING_VERSION>` with `folderDig.zip` attached. Body convention: one heading, English bullets, then Japanese bullets.
 5. In `../products`, run `./release.sh folderdig`. It signs with the keychain account `com.dmng.folderDig`, writes `appcast/folderdig/appcast.xml`, updates the TOML `[release]` and the release-notes cache, and rebuilds the pages. Review the diff, commit and push; Cloudflare deploys it.
 6. After installing the update from the previous version, check that the agent was restarted (`launchctl print gui/$(id -u)/com.dmng.folderDig.agent`).
