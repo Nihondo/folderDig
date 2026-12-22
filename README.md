@@ -1,6 +1,6 @@
 # folderDig
 
-![folderDig](./images/folderDig_lead.png)
+![folderDig](./images/folderdig_lead.png)
 
 [日本語版 README](README_ja.md)
 

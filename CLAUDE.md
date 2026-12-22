@@ -130,7 +130,7 @@ The unit tests do not launch the app, so running them never registers the agent.
 
 ## Release
 
-The product page, manual and appcast live in the sibling repository `../products` (see its CLAUDE.md). Its entry is `tools/products/folderdig.toml` (slug `folderdig`, order 28, `[sparkle] enabled`, icon `products/icons/folderDig.png`, lead image `products/images/folderdig_lead.png`, a 1600×900 copy of this repository's `images/folderDig_lead.png` (1672×941 original)). The manual pages are generated from this repository's `README_ja.md` / `README.md`.
+The product page, manual and appcast live in the sibling repository `../products` (see its CLAUDE.md). Its entry is `tools/products/folderdig.toml` (slug `folderdig`, order 28, `[sparkle] enabled`, icon `products/icons/folderDig.png`, lead image `products/images/folderdig_lead.png`, a 1600×900 copy of this repository's `images/folderdig_lead.png` (1672×941 original)). The manual pages are generated from this repository's `README_ja.md` / `README.md`; an image the READMEs reference as `./images/<name>` must exist as `products/images/<name>` in products, so the READMEs use the lowercase `folderdig_lead.png` (the file system is case-insensitive, so both spellings cannot live side by side).
 
 1. Bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml` (first release: 0.9.0), then `xcodegen generate`.
 2. Archive in Xcode, sign with Developer ID Application, notarize, and zip the app as `folderDig.zip`.
