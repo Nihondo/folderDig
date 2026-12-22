@@ -86,7 +86,7 @@ macOS 27 hides `NSMenuItem.image` by default. NSMenuItem.h says: "AppKit determi
 ### App icon
 
 - `Sources/Resources/AppIcon.icon` (Icon Composer format; `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml`; XcodeGen adds it as `wrapper.icon`). actool puts the macOS 26+ icon in `Assets.car` and a masked fallback in `AppIcon.icns` for older systems.
-- The single layer `Assets/folderDig.png` is full-bleed 1024×1024: the rounded body of the artwork `folderDig.png` (repository root) cropped, scaled to 1024 and laid on its own vertical gradient (top `#3157BC`, bottom `#131074`, also the `.icon` fill), so the system's squircle mask cuts it. Specks of alpha ≤ 3 around the body in the source were dropped. `glass` and translucency are off.
+- The single layer `Assets/folderDig.png` is full-bleed 1024×1024: the rounded body of the artwork `images/folderDig.png` cropped, scaled to 1024 and laid on its own vertical gradient (top `#3157BC`, bottom `#131074`, also the `.icon` fill), so the system's squircle mask cuts it. Specks of alpha ≤ 3 around the body in the source were dropped. `glass` and translucency are off.
 - A classic `AppIcon.appiconset` with the 824-pt body on a 1024 canvas was tried first: macOS 27 shows such an icon small on a gray plate, so it was dropped.
 - `NSWorkspace.icon(forFile:)` on the built app may return a cached icon; to check a new icon, copy the app to a new path and read the icon there.
 
@@ -126,6 +126,17 @@ xcodebuild -project folderDig.xcodeproj -scheme folderDig -destination 'platform
 ```
 
 The unit tests do not launch the app, so running them never registers the agent. Run `xcodegen generate` after adding or removing source files.
+
+## Release
+
+The product page, manual and appcast live in the sibling repository `../products` (see its CLAUDE.md). Its entry is `tools/products/folderdig.toml` (slug `folderdig`, order 28, `[sparkle] enabled`, icon `products/icons/folderDig.png`, lead image `products/images/folderdig_lead.png`, a 1600×900 copy of this repository's `images/folderDig_lead.png` (1672×941 original)). The manual pages are generated from this repository's `README_ja.md` / `README.md`.
+
+1. Bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml` (first release: 0.9.0), then `xcodegen generate`.
+2. Archive in Xcode, sign with Developer ID Application, notarize, and zip the app as `folderDig.zip`.
+3. The `products` pipeline downloads `https://github.com/Nihondo/folderDig/releases/latest/download/folderDig.zip` and reads release notes through the GitHub API without authentication, so the repository must be **public** before the first release (it is private as of 2026-12-22).
+4. Create a GitHub Release tagged `v<MARKETING_VERSION>` with `folderDig.zip` attached. Body convention: one heading, English bullets, then Japanese bullets.
+5. In `../products`, run `./release.sh folderdig`. It signs with the keychain account `com.dmng.folderDig`, writes `appcast/folderdig/appcast.xml`, updates the TOML `[release]` and the release-notes cache, and rebuilds the pages. Review the diff, commit and push; Cloudflare deploys it.
+6. After installing the update from the previous version, check that the agent was restarted (`launchctl print gui/$(id -u)/com.dmng.folderDig.agent`).
 
 ## Development workflow
 
