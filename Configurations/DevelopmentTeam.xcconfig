@@ -2,5 +2,5 @@
 // Put your local Apple Developer Team ID in DevelopmentTeam.local.xcconfig (gitignored):
 //  1. Create `Configurations/DevelopmentTeam.local.xcconfig`
 //  2. Add the line `DEVELOPMENT_TEAM = <YOUR_TEAM_ID>`
-// The team ID is also used to build the XPC Mach service name and the app group ID.
+// The build fails without it: an ad-hoc signature would lose the Accessibility permission on every build.
 #include? "DevelopmentTeam.local.xcconfig"
