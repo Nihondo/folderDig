@@ -1,8 +1,8 @@
 {
   "sourceLanguage" : "en",
-  "version" : "1.0",
   "strings" : {
     "%@ (default)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -33,6 +33,7 @@
       }
     },
     "%lld more items…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -43,6 +44,7 @@
       }
     },
     "About folderDig" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -53,6 +55,7 @@
       }
     },
     "Accessibility" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -63,6 +66,7 @@
       }
     },
     "Allow Accessibility…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -73,6 +77,7 @@
       }
     },
     "Allowed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -83,6 +88,7 @@
       }
     },
     "Background agent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -93,6 +99,7 @@
       }
     },
     "Cannot Read Folder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -102,22 +109,24 @@
         }
       }
     },
-    "Check for Updates…" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アップデートを確認…"
-          }
-        }
-      }
-    },
     "Check for updates automatically" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "アップデートを自動的に確認"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを確認…"
           }
         }
       }
@@ -133,6 +142,7 @@
       }
     },
     "Close Window" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -143,6 +153,7 @@
       }
     },
     "Command" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -153,6 +164,7 @@
       }
     },
     "Control" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -163,6 +175,7 @@
       }
     },
     "Copy" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -173,6 +186,7 @@
       }
     },
     "Copy Path" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -183,6 +197,7 @@
       }
     },
     "Current version" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -193,6 +208,7 @@
       }
     },
     "Download and install updates automatically" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -202,7 +218,29 @@
         }
       }
     },
+    "folderDig checks once a day. An update downloaded automatically is installed when folderDig quits, for example when you log out." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認は 1 日に 1 回行います。自動的にダウンロードしたアップデートは、ログアウト時など folderDig が終了するときにインストールされます。"
+          }
+        }
+      }
+    },
+    "folderDig Settings" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "folderDig 設定"
+          }
+        }
+      }
+    },
     "Function" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -213,6 +251,7 @@
       }
     },
     "General" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -223,6 +262,7 @@
       }
     },
     "Get Info" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -253,6 +293,7 @@
       }
     },
     "Hold time" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -263,6 +304,7 @@
       }
     },
     "Items per folder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -273,6 +315,7 @@
       }
     },
     "Last checked" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -283,6 +326,7 @@
       }
     },
     "Listing" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -303,6 +347,7 @@
       }
     },
     "Modifier key" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -333,6 +378,7 @@
       }
     },
     "Move to Trash" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -343,6 +389,7 @@
       }
     },
     "Needs approval in Login Items" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -363,6 +410,7 @@
       }
     },
     "No Applications" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -373,6 +421,7 @@
       }
     },
     "No Items" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -383,6 +432,7 @@
       }
     },
     "Not allowed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -393,6 +443,7 @@
       }
     },
     "Not found" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -403,6 +454,7 @@
       }
     },
     "Not registered" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -413,6 +465,7 @@
       }
     },
     "Open" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -422,7 +475,19 @@
         }
       }
     },
+    "Open “%@”" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を開く"
+          }
+        }
+      }
+    },
     "Open Login Items Settings…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -433,6 +498,7 @@
       }
     },
     "Open With" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -443,6 +509,7 @@
       }
     },
     "Open with a long press" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -452,17 +519,8 @@
         }
       }
     },
-    "Open “%@”" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」を開く"
-          }
-        }
-      }
-    },
     "Opening" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -473,6 +531,7 @@
       }
     },
     "Option" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -483,6 +542,7 @@
       }
     },
     "Popup Menu" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -493,6 +553,7 @@
       }
     },
     "Quick Look" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -503,6 +564,7 @@
       }
     },
     "Quit folderDig" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -513,6 +575,7 @@
       }
     },
     "Re-register Agent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -523,6 +586,7 @@
       }
     },
     "Running" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -533,6 +597,7 @@
       }
     },
     "Select a folder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -543,6 +608,7 @@
       }
     },
     "Services" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -553,6 +619,7 @@
       }
     },
     "Shift" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -563,6 +630,7 @@
       }
     },
     "Shortcut" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -572,47 +640,8 @@
         }
       }
     },
-    "Show folders first" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フォルダを先に表示"
-          }
-        }
-      }
-    },
-    "Show hidden files" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隠しファイルを表示"
-          }
-        }
-      }
-    },
-    "Show icons" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイコンを表示"
-          }
-        }
-      }
-    },
-    "Show in Finder" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finder に表示"
-          }
-        }
-      }
-    },
     "Show “%@” in Finder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -623,11 +652,56 @@
       }
     },
     "Show “Open” item for each folder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "各フォルダに「開く」項目を表示"
+          }
+        }
+      }
+    },
+    "Show folders first" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを先に表示"
+          }
+        }
+      }
+    },
+    "Show hidden files" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠しファイルを表示"
+          }
+        }
+      }
+    },
+    "Show icons" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコンを表示"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder に表示"
           }
         }
       }
@@ -643,6 +717,7 @@
       }
     },
     "Status" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -653,6 +728,7 @@
       }
     },
     "Unknown" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -663,6 +739,7 @@
       }
     },
     "Updates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -683,6 +760,7 @@
       }
     },
     "Use modifier-click" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -693,6 +771,7 @@
       }
     },
     "Version %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -731,26 +810,7 @@
           }
         }
       }
-    },
-    "folderDig Settings" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "folderDig 設定"
-          }
-        }
-      }
-    },
-    "folderDig checks once a day. An update downloaded automatically is installed when folderDig quits, for example when you log out." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確認は 1 日に 1 回行います。自動的にダウンロードしたアップデートは、ログアウト時など folderDig が終了するときにインストールされます。"
-          }
-        }
-      }
     }
-  }
+  },
+  "version" : "1.0"
 }
