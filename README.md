@@ -17,7 +17,7 @@ folderDig shows a folder's contents as a menu. Hold a modifier key and right-cli
 
 ### Modifier-right-click a folder
 
-Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Instead of Finder's menu, a popup menu opens with the folder's contents. Right-clicking the background of a Finder window or the desktop shows the contents of that folder.
+Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Instead of Finder's menu, a popup menu opens with the folder's contents. Right-clicking the background of a Finder window or the desktop shows the contents of that folder. Right-clicking a folder or volume in the Finder sidebar (for example Documents, iCloud Drive or Dropbox) shows its contents too.
 
 - Choose a file to open it with its default app.
 - Click a folder to open it in Finder. Pointing at it without clicking shows its contents as a submenu.
@@ -26,7 +26,7 @@ Hold **Command (⌘)** (the default key) and right-click a folder in Finder. Ins
 - Folders are read only when you open them, so you can go as deep as you like.
 - **N more items…** appears when a folder has more items than the limit. It opens the folder in Finder.
 - Aliases and symbolic links of folders open as submenus with the original folder's contents. Modifier-right-clicking an alias of a folder shows the original folder.
-- Files, apps, the sidebar and other apps' windows are not affected. Right-clicking them with the keys held shows the usual menu.
+- Files, apps, sidebar items that are not folders (Recents, AirDrop, tags, devices, network) and other apps' windows are not affected. Right-clicking them with the keys held shows the usual menu.
 
 ### Right-click an item in the popup menu
 
@@ -48,7 +48,7 @@ In the **Opening** pane of the settings window, choose the keys under **Modifier
 
 ### Long press (optional)
 
-Turn on **Open with a long press** in the **Opening** pane, then press and hold the left button on a folder (or a window's background, or the desktop) in Finder. After the hold time (default 0.5 s) the popup menu opens.
+Turn on **Open with a long press** in the **Opening** pane, then press and hold the left button on a folder (or a window's background, the desktop, or a folder in the sidebar) in Finder. After the hold time (default 0.5 s) the popup menu opens.
 
 - Releasing sooner, or moving the pointer, clicks or drags as usual. If you pause before dragging, the popup may open instead, so a longer hold time can help.
 - Holds with a modifier key (for example ⌘ for multiple selection) are not affected.
@@ -92,7 +92,7 @@ When you install an update, folderDig restarts its background agent by itself.
   - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Opening** pane of the settings window.
   - Hold exactly the keys shown next to **Shortcut** in that pane. An extra key, such as ⇧ with ⌘ alone chosen, shows Finder's menu.
   - If you just allowed Accessibility, wait a few seconds; folderDig picks up the permission automatically.
-  - It works on folders, aliases of folders, window backgrounds and the desktop, not on files or the sidebar.
+  - It works on folders, aliases of folders, window backgrounds, the desktop and folders in the sidebar, not on files or other sidebar items.
   - Check that the background agent shows a green dot in the **General** pane. If not, click **Re-register Agent**.
 - **Folders in Documents, Desktop or Downloads show "Cannot Read Folder".**
   - Allow folderDig when macOS asks for access.

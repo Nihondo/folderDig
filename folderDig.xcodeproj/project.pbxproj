@@ -35,6 +35,7 @@
 		ACFCA1D59890BF7D922704D3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C80275E6F8F5E4B247B05C3 /* SettingsView.swift */; };
 		B07197E4AAFAD0627D644306 /* TemporaryTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCB0D065147FB629AC6F4DE /* TemporaryTree.swift */; };
 		B4CFE58C8BC359780CFC838D /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72CBB2132549862836A72C20 /* SharedConstants.swift */; };
+		B7799FF39CA8AFB7D70C4D64 /* FinderSidebarLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3D0C7054EBAB063398B69A /* FinderSidebarLocations.swift */; };
 		C07BDAB849B387E1F54E502F /* AppLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40832F37F31C75A96A7194A8 /* AppLog.swift */; };
 		C5BBF51407955F3F0BE4300A /* ModifierClickKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */; };
 		C8B3966AD25F0AF47A36DB53 /* ScanOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8471A269BA784935EBB92403 /* ScanOptions.swift */; };
@@ -56,6 +57,7 @@
 		2ED0E2E5397B1AE75DE78E52 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuClickWatcher.swift; sourceTree = "<group>"; };
 		3740C73F2FA4EE0F2B3B7762 /* AppUpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateController.swift; sourceTree = "<group>"; };
+		3B3D0C7054EBAB063398B69A /* FinderSidebarLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSidebarLocations.swift; sourceTree = "<group>"; };
 		40832F37F31C75A96A7194A8 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
 		51866B8BC22B6754998EB9D8 /* FolderDigTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FolderDigTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57114D92B5D021AD36941117 /* ModifierClickKeysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierClickKeysTests.swift; sourceTree = "<group>"; };
@@ -184,6 +186,7 @@
 			isa = PBXGroup;
 			children = (
 				AAA93514C62DF68E509BB65F /* FinderItemLocator.swift */,
+				3B3D0C7054EBAB063398B69A /* FinderSidebarLocations.swift */,
 				F860F8F90BB27BB1D3A6A4C3 /* ModifierClickMonitor.swift */,
 			);
 			path = ModifierClick;
@@ -425,6 +428,7 @@
 				961B3459344AE9F2E9FC0875 /* EntryOpener.swift in Sources */,
 				FA460D225CB8C9D1B2922FEC /* FinderItemLocator.swift in Sources */,
 				1FD060B6C3BADA73FA86D884 /* FinderServiceProvider.swift in Sources */,
+				B7799FF39CA8AFB7D70C4D64 /* FinderSidebarLocations.swift in Sources */,
 				512A2698DE265999489DB25F /* FolderDigApp.swift in Sources */,
 				30190EA6DF1B301DF58ECEEE /* FolderLinkResolver.swift in Sources */,
 				20BCA77EC7211C48F0F63E28 /* ItemContextMenu.swift in Sources */,

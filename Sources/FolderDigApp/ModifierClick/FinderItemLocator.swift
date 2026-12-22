@@ -1,7 +1,8 @@
 // MARK: - FinderItemLocator.swift
 // Resolves the Finder folder under a screen point through the Accessibility API.
 // Finder's item elements (icon, list and column views, desktop icons) expose `AXURL`
-// with the item's file URL, verified on macOS 27.2.
+// with the item's file URL, verified on macOS 27.2. Sidebar rows have no URL; they are resolved
+// by their name through `FinderSidebarLocations`.
 
 import AppKit
 import ApplicationServices
@@ -51,6 +52,10 @@ enum FinderItemLocator {
             if itemRowRoles.contains(role), let url = firstDescendantURL(of: element, maxDepth: 3) {
                 return FolderLinkResolver.folder(for: url)
             }
+            if role == kAXRowRole, let folder = sidebarFolder(forRow: element) {
+                // A row without a URL: the sidebar.
+                return folder
+            }
             if role == kAXGroupRole, let url = smallGroupItemURL(element) {
                 // Icon view: a small group wrapping one item's icon and name.
                 return FolderLinkResolver.folder(for: url)
@@ -91,6 +96,36 @@ enum FinderItemLocator {
         let siblings = urls.dropFirst().filter { $0.deletingLastPathComponent().standardizedFileURL == parent }
         guard urls.count == 1 || !siblings.isEmpty else { return nil }
         return folderOrNil(parent)
+    }
+
+    /// The folder of a sidebar row, found by the row's name. Rows with the same name are told
+    /// apart by their order.
+    private static func sidebarFolder(forRow row: AXUIElement) -> URL? {
+        guard let outline = parent(of: row),
+              string(outline, kAXRoleAttribute) == kAXOutlineRole,
+              let name = rowTitle(row)
+        else { return nil }
+        var occurrence = 0
+        for sibling in children(of: outline) {
+            if CFEqual(sibling, row) {
+                return FinderSidebarLocations.folder(named: name, occurrence: occurrence)
+            }
+            if let title = rowTitle(sibling),
+               FinderSidebarLocations.comparableName(title) == FinderSidebarLocations.comparableName(name) {
+                occurrence += 1
+            }
+        }
+        return nil
+    }
+
+    /// The text of a row's first cell.
+    private static func rowTitle(_ row: AXUIElement) -> String? {
+        for cell in children(of: row) {
+            for child in children(of: cell) where string(child, kAXRoleAttribute) == kAXStaticTextRole {
+                return string(child, kAXValueAttribute)
+            }
+        }
+        return nil
     }
 
     private static func smallGroupItemURL(_ group: AXUIElement) -> URL? {
