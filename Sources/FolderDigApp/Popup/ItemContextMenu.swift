@@ -2,27 +2,50 @@
 // Finder-like command menu for one file or folder. PopupMenuController attaches it as the
 // submenu of a right-clicked popup item. Finder's own context menu cannot be shown from another
 // app, so this offers the common commands: Open, Open With, Show in Finder, Get Info, Quick Look,
-// Copy, Copy Path, Share and Move to Trash. The menu items target this object, so keep it alive
+// Copy, Copy Path, Share and Move to Trash. A file inside a ZIP archive offers the commands that
+// work on an extracted copy: Open, Open With, Quick Look and Copy. The menu items target this object, so keep it alive
 // while the menu can be used.
 
 import AppKit
+import UniformTypeIdentifiers
 
 @MainActor
 final class ItemContextMenu: NSObject {
-    private let url: URL
+    enum Subject {
+        case item(URL)
+        case archiveFile(ArchiveFile)
+    }
+
+    private let subject: Subject
     /// Kept alive with this object; its share menu item refers back to it.
     private var sharingPicker: NSSharingServicePicker?
 
     private static let iconSize = NSSize(width: 16, height: 16)
 
-    init(url: URL) {
-        self.url = url
+    init(_ subject: Subject) {
+        self.subject = subject
     }
 
     func makeMenu() -> NSMenu {
-        let menu = NSMenu(title: url.lastPathComponent)
+        let menu = NSMenu()
         menu.autoenablesItems = false
+        switch subject {
+        case .item(let url): addItemCommands(to: menu, for: url)
+        case .archiveFile: addArchiveFileCommands(to: menu)
+        }
+        return menu
+    }
 
+    private func addArchiveFileCommands(to menu: NSMenu) {
+        menu.addItem(item(String(localized: "Open"), #selector(open(_:))))
+        menu.addItem(openWithItem())
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Quick Look"), #selector(quickLook(_:))))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Copy"), #selector(copy(_:))))
+    }
+
+    private func addItemCommands(to menu: NSMenu, for url: URL) {
         menu.addItem(item(String(localized: "Open"), #selector(open(_:))))
         menu.addItem(openWithItem())
         menu.addItem(.separator())
@@ -38,7 +61,6 @@ final class ItemContextMenu: NSObject {
         menu.addItem(picker.standardShareMenuItem)
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Move to Trash"), #selector(moveToTrash(_:))))
-        return menu
     }
 
     private func item(_ title: String, _ action: Selector) -> NSMenuItem {
@@ -53,8 +75,8 @@ final class ItemContextMenu: NSObject {
         let submenu = NSMenu()
         submenu.autoenablesItems = false
 
-        let defaultApp = NSWorkspace.shared.urlForApplication(toOpen: url)
-        let otherApps = NSWorkspace.shared.urlsForApplications(toOpen: url)
+        let (defaultApp, apps) = applications()
+        let otherApps = apps
             .filter { $0.standardizedFileURL != defaultApp?.standardizedFileURL }
             .map { (url: $0, name: Self.displayName(ofApp: $0)) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -78,6 +100,17 @@ final class ItemContextMenu: NSObject {
         return parent
     }
 
+    private func applications() -> (default: URL?, all: [URL]) {
+        let workspace = NSWorkspace.shared
+        switch subject {
+        case .item(let url):
+            return (workspace.urlForApplication(toOpen: url), workspace.urlsForApplications(toOpen: url))
+        case .archiveFile(let file):
+            guard let type = file.typeIdentifier.flatMap(UTType.init) else { return (nil, []) }
+            return (workspace.urlForApplication(toOpen: type), workspace.urlsForApplications(toOpen: type))
+        }
+    }
+
     private func appItem(_ title: String, app: URL) -> NSMenuItem {
         let item = item(title, #selector(openWithApp(_:)))
         item.representedObject = app
@@ -91,40 +124,61 @@ final class ItemContextMenu: NSObject {
 
     // MARK: Actions
 
+    /// Passes the item to `action`, extracting it first if it is inside an archive.
+    private func withURL(isReadOnly: Bool = true, _ action: @escaping @MainActor (URL) -> Void) {
+        switch subject {
+        case .item(let url): action(url)
+        case .archiveFile(let file): ArchiveFileExtractor.extract(file, isReadOnly: isReadOnly, then: action)
+        }
+    }
+
+    /// The item on disk, or `nil` for a file inside an archive.
+    private var itemURL: URL? {
+        guard case .item(let url) = subject else { return nil }
+        return url
+    }
+
     @objc private func open(_ sender: NSMenuItem) {
-        EntryOpener.open(url)
+        withURL { EntryOpener.open($0) }
     }
 
     @objc private func openWithApp(_ sender: NSMenuItem) {
         guard let app = sender.representedObject as? URL else { return }
-        EntryOpener.open(url, withApplicationAt: app)
+        withURL { EntryOpener.open($0, withApplicationAt: app) }
     }
 
     @objc private func showInFinder(_ sender: NSMenuItem) {
-        EntryOpener.reveal(url)
+        guard let itemURL else { return }
+        EntryOpener.reveal(itemURL)
     }
 
     @objc private func getInfo(_ sender: NSMenuItem) {
-        EntryOpener.showInfo(url)
+        guard let itemURL else { return }
+        EntryOpener.showInfo(itemURL)
     }
 
     @objc private func quickLook(_ sender: NSMenuItem) {
-        QuickLookPresenter.shared.show(url)
+        withURL { QuickLookPresenter.shared.show($0) }
     }
 
     @objc private func copy(_ sender: NSMenuItem) {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.writeObjects([url as NSURL])
+        // Pasting in Finder keeps the permissions, so the copy must be writable.
+        withURL(isReadOnly: false) { url in
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.writeObjects([url as NSURL])
+        }
     }
 
     @objc private func copyPath(_ sender: NSMenuItem) {
+        guard let itemURL else { return }
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(url.path, forType: .string)
+        pasteboard.setString(itemURL.path, forType: .string)
     }
 
     @objc private func moveToTrash(_ sender: NSMenuItem) {
-        EntryOpener.moveToTrash(url)
+        guard let itemURL else { return }
+        EntryOpener.moveToTrash(itemURL)
     }
 }

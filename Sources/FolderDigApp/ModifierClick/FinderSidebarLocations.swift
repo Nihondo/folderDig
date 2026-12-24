@@ -18,7 +18,7 @@ enum FinderSidebarLocations {
         let key = comparableName(name)
         let matches = locations().filter { comparableName($0.name) == key }
         guard !matches.isEmpty else { return nil }
-        return FolderLinkResolver.folder(for: matches[min(occurrence, matches.count - 1)].url)
+        return FolderLinkResolver.container(for: matches[min(occurrence, matches.count - 1)].url)
     }
 
     /// The sidebar writes some names differently from the file system: "iCloud Drive" has a

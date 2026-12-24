@@ -12,7 +12,11 @@ public struct DirectoryScanner: Sendable {
 
     /// Children of `url`, filtered and sorted for display. Throws when the folder is unreadable.
     public func listEntries(of url: URL, options: ScanOptions) throws -> [DirectoryEntry] {
-        let entries = try cache.listing(of: url)
+        Self.arrange(try cache.listing(of: url), options: options)
+    }
+
+    /// Drops hidden entries and sorts the rest as the options ask.
+    static func arrange(_ entries: [DirectoryEntry], options: ScanOptions) -> [DirectoryEntry] {
         let visible = options.showsHiddenFiles ? entries : entries.filter { !$0.isHidden }
         return visible.sorted { lhs, rhs in
             if options.foldersFirst, lhs.isFolder != rhs.isFolder {

@@ -22,8 +22,8 @@ final class FinderServiceProvider: NSObject {
             forClasses: [NSURL.self],
             options: [.urlReadingFileURLsOnly: true]
         ) as? [URL] ?? []
-        guard let folder = urls.first(where: { FolderLinkResolver.isFolder($0.path) }) else {
-            error.pointee = String(localized: "Select a folder.") as NSString
+        guard let folder = urls.first(where: { FolderLinkResolver.isContainer($0) }) else {
+            error.pointee = String(localized: "Select a folder or a ZIP archive.") as NSString
             return
         }
         // Return to the requesting app first; the popup runs a modal tracking loop.

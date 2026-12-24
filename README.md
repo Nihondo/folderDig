@@ -8,6 +8,7 @@ folderDig lets you browse a folder's contents as a popup menu right in Finder. P
 
 - **Open in place** — Trigger the popup with a left-button long press, a modifier-right-click, or the Services menu.
 - **Browse as deep as you like** — Subfolders load only when you point at them. Folder aliases and symbolic links expand to their target folders.
+- **Look inside ZIP archives** — ZIP archives open as submenus too, so you can browse them and open a single file without extracting the whole archive.
 - **Works across Finder** — Open menus from folders, window backgrounds, the desktop, and folders or volumes in the Finder sidebar.
 - **Act on items directly** — Open files, reveal items in Finder with Option, or right-click any item in the popup for Open With, Quick Look, Get Info, Copy Path, Share, and Move to Trash.
 
@@ -33,15 +34,16 @@ Long press and modifier-right-click work on:
 
 - **Folders** in Finder (icon, list, and column views, as well as folders on the desktop)
 - **Aliases and symbolic links to folders** (shows the original folder's contents)
+- **ZIP archives** (shows the contents of the archive)
 - **Finder window backgrounds and the desktop** (shows the contents of that folder or Desktop)
 - **Folders and volumes in the Finder sidebar** (Favorites, iCloud Drive, Dropbox and other cloud folders, and mounted disks)
 
-They do **not** affect files, apps, non-folder sidebar items (Recents, AirDrop, tags, devices, network), or other apps' windows—normal clicking and Finder's usual context menu continue to work as expected.
+They do **not** affect other files, apps, non-folder sidebar items (Recents, AirDrop, tags, devices, network), or other apps' windows—normal clicking and Finder's usual context menu continue to work as expected.
 
 ### 1. Long press (left button)
 
 1. In the **Opening** pane of the settings window, turn on **Open with a long press** (default: off).
-2. In Finder, press and hold the left mouse button on a folder, window background, desktop, or sidebar folder.
+2. In Finder, press and hold the left mouse button on a folder, ZIP archive, window background, desktop, or sidebar folder.
 3. Keep the pointer still for the **Hold time** (0.3–1.5 s, default: 0.5 s) and the popup menu opens.
 
 Tips:
@@ -66,7 +68,7 @@ Customizing the keys:
 
 You can also open the popup from Finder's standard context menu without using long press or modifier keys:
 
-1. Right-click a folder in Finder and choose **Services ▸ Dig into Folder with folderDig** (depending on your macOS version, it may appear under **Quick Actions** or directly in the context menu).
+1. Right-click a folder or ZIP archive in Finder and choose **Services ▸ Dig into Folder with folderDig** (depending on your macOS version, it may appear under **Quick Actions** or directly in the context menu).
 2. To assign a keyboard shortcut, go to **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ Services ▸ Files and Folders**.
 
 ## Using the Popup Menu
@@ -76,6 +78,7 @@ You can also open the popup from Finder's standard context menu without using lo
 | Action | Result |
 | --- | --- |
 | Point at a folder | Opens its contents as a submenu. Folders load lazily, so you can browse any depth. Folder aliases and symbolic links also open as submenus. |
+| Point at a ZIP archive | Opens its contents as a submenu. See [ZIP archives](#zip-archives). |
 | Click a file | Opens the file with its default app. |
 | Click a folder | Opens that folder in Finder (requires **Accessibility** permission). |
 | Choose **Open "name"** at the top of a folder menu | Opens that folder in Finder. You can hide this item in the **Popup Menu** pane. |
@@ -84,6 +87,15 @@ You can also open the popup from Finder's standard context menu without using lo
 
 - Empty folders show **No Items**; folders without read permission show **Cannot Read Folder**.
 - In iCloud Drive and cloud storage folders (Dropbox, OneDrive, Google Drive, etc.), the first listing of a folder may take a few seconds.
+
+### ZIP archives
+
+- Click a file inside an archive to open it. folderDig extracts only that file to a temporary folder; the archive itself does not change.
+- The opened file is a **read-only** copy that is deleted later. To keep or edit it, right-click it, choose **Copy**, and paste it in Finder.
+- Right-clicking a file inside an archive offers **Open**, **Open With**, **Quick Look**, and **Copy**. Folders inside an archive can only be browsed.
+- Click the archive itself to open it with its default app, which usually extracts it (requires **Accessibility** permission).
+- Archives in cloud storage that are not on your Mac show **Not Downloaded**. Download them in Finder first.
+- Files in password-protected archives are listed but cannot be opened. A ZIP archive inside another archive opens like any other file.
 
 ### Right-clicking an item inside the popup (item actions)
 
@@ -110,7 +122,7 @@ Open `folderDig.app` from the Applications folder to show the settings window, t
 | **General** | Background agent | Shows whether the agent is running, with **Open Login Items Settings…** and **Re-register Agent** buttons. |
 | **Opening** | Use modifier-click | Turns modifier-right-click on or off (default: on). |
 | | Modifier key | Keys to hold during a right-click: any combination of ⌃, ⌥, ⇧, ⌘ (default), and fn. **Shortcut** displays the active combination. |
-| | Open with a long press | Opens the popup by holding the left button on a folder (default: off). |
+| | Open with a long press | Opens the popup by holding the left button on a folder or ZIP archive (default: off). |
 | | Hold time | How long to hold the left button before the popup opens (0.3–1.5 s, default: 0.5 s). |
 | | Accessibility | Shows whether Accessibility permission is allowed, with an **Allow Accessibility…** button when needed. |
 | | Services | Explains how to open folderDig from the Services menu and assign a keyboard shortcut. |
@@ -131,7 +143,7 @@ When an update is installed, folderDig automatically restarts its background age
 - **Long press does not open the popup.**
   - Check that **Open with a long press** is turned on (it is off by default) and **Accessibility** shows **Allowed** in the **Opening** pane.
   - Keep the pointer still for the full **Hold time** without holding any modifier keys.
-  - Make sure you are pressing on a supported target (a folder, folder alias, window background, desktop, or sidebar folder) and that the background agent shows a green dot in the **General** pane.
+  - Make sure you are pressing on a supported target (a folder, folder alias, ZIP archive, window background, desktop, or sidebar folder) and that the background agent shows a green dot in the **General** pane.
 - **Modifier-right-click shows Finder's menu.**
   - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Opening** pane.
   - Hold the **exact** keys shown next to **Shortcut** (holding an extra key, such as ⇧ when only ⌘ is set, shows Finder's menu).

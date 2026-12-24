@@ -21,8 +21,8 @@ enum FinderItemLocator {
         kAXListRole, kAXOutlineRole, kAXTableRole, kAXGroupRole, kAXScrollAreaRole, kAXBrowserRole,
     ]
 
-    /// The folder to show for a click at `point` (global, top-left origin), or `nil` when the
-    /// click is not on a Finder folder or a Finder folder view's background.
+    /// The folder or ZIP archive to show for a click at `point` (global, top-left origin), or `nil`
+    /// when the click is not on one in Finder or on a Finder folder view's background.
     static func folder(at point: CGPoint) -> URL? {
         let systemWide = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(systemWide, messagingTimeout)
@@ -46,11 +46,11 @@ enum FinderItemLocator {
             guard let element = current else { return nil }
 
             if let url = fileURL(of: element) {
-                return FolderLinkResolver.folder(for: url)
+                return FolderLinkResolver.container(for: url)
             }
             let role = string(element, kAXRoleAttribute) ?? ""
             if itemRowRoles.contains(role), let url = firstDescendantURL(of: element, maxDepth: 3) {
-                return FolderLinkResolver.folder(for: url)
+                return FolderLinkResolver.container(for: url)
             }
             if role == kAXRowRole, let folder = sidebarFolder(forRow: element) {
                 // A row without a URL: the sidebar.
@@ -58,7 +58,7 @@ enum FinderItemLocator {
             }
             if role == kAXGroupRole, let url = smallGroupItemURL(element) {
                 // Icon view: a small group wrapping one item's icon and name.
-                return FolderLinkResolver.folder(for: url)
+                return FolderLinkResolver.container(for: url)
             }
             if containerRoles.contains(role) {
                 if isDesktop(element) {

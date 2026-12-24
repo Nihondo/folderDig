@@ -135,10 +135,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Quits the interactive instance once nothing started from the popup needs it: a window
     /// such as Quick Look or a sharing service, or an Open With or Move to Trash request that is
-    /// still being sent. The settings window, if shown, quits the app when it closes instead.
+    /// still being sent, or a file being extracted from a ZIP archive. The settings window, if shown, quits the app when it closes instead.
     private func terminateWhenIdle() {
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: Self.idleQuitDelay)
+            var wasExtracting = false
+            repeat {
+                wasExtracting = ArchiveFileExtractor.isExtracting
+                try? await Task.sleep(for: Self.idleQuitDelay)
+            } while wasExtracting || ArchiveFileExtractor.isExtracting
             while NSApp.windows.contains(where: \.isVisible) {
                 try? await Task.sleep(for: Self.idleQuitPollInterval)
             }

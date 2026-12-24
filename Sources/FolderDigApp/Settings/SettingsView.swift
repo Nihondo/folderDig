@@ -214,7 +214,7 @@ struct SettingsView: View {
             Text("Modifier-Click")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Hold the keys and right-click a folder (or a window's background) in Finder to show its contents instead of Finder's menu.")
+                Text("Hold the keys and right-click a folder or ZIP archive (or a window's background) in Finder to show its contents instead of Finder's menu.")
                 if modifierClickKeys.contains(.control) {
                     Text("With ⌃, a ⌃-click (without the right button) also shows the contents.")
                 }
@@ -233,7 +233,7 @@ struct SettingsView: View {
         } header: {
             Text("Long Press")
         } footer: {
-            Text("Hold the left button on a folder (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag.")
+            Text("Hold the left button on a folder or ZIP archive (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag.")
                 .foregroundStyle(.secondary)
         }
 

@@ -4,6 +4,8 @@
 // and by the Services menu entry.
 // Aliases and symbolic links to folders open as submenus of their target; loading is lazy,
 // so a link cycle only goes as deep as the user browses.
+// ZIP archives open as submenus too. Folders inside one can only be browsed; a file inside one is
+// extracted to a temporary folder when it is opened.
 // Clicking a folder item itself opens the folder (Option: shows it in Finder). AppKit sends no
 // action for items with submenus, so MenuClickWatcher reports the click and the highlighted
 // item decides what was clicked.
@@ -16,16 +18,23 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class PopupMenuController: NSObject, NSMenuDelegate {
+    /// What a lazily filled menu lists.
+    private enum Container {
+        case folder(URL)
+        case archive(URL)
+        case archiveFolder(ZipArchive, path: String)
+    }
+
     private let scanner: DirectoryScanner
-    private var folderByMenu: [ObjectIdentifier: URL] = [:]
+    private var containerByMenu: [ObjectIdentifier: Container] = [:]
     private var populatedMenus: Set<ObjectIdentifier> = []
     private var iconsByType: [String: NSImage] = [:]
     private(set) var isShowing = false
     private var rootMenu: NSMenu?
     /// The item under the pointer, as last reported by `menu(_:willHighlight:)`.
     private var highlightedItem: NSMenuItem?
-    /// A folder item clicked during tracking; opened after the menu has closed.
-    private var clickedFolder: (url: URL, reveals: Bool)?
+    /// Opens an item with a submenu that was clicked during tracking; run after the menu has closed.
+    private var clickAction: (() -> Void)?
     /// The item whose submenu is temporarily its command menu, with what to restore.
     private var commandsAttachment: (item: NSMenuItem, originalSubmenu: NSMenu?, commands: ItemContextMenu)?
     private lazy var clickWatcher = MenuClickWatcher(
@@ -39,21 +48,21 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         self.scanner = scanner
     }
 
-    /// Pops up the menu for `folder`. Returns after the menu has been dismissed.
+    /// Pops up the menu for a folder or ZIP archive. Returns after the menu has been dismissed.
     func show(for folder: URL) {
         guard !isShowing else { return }
         isShowing = true
         defer {
-            folderByMenu.removeAll()
+            containerByMenu.removeAll()
             populatedMenus.removeAll()
             rootMenu = nil
             highlightedItem = nil
-            clickedFolder = nil
+            clickAction = nil
             commandsAttachment = nil
             isShowing = false
         }
 
-        let menu = makeFolderMenu(for: folder)
+        let menu = makeMenu(for: container(at: folder))
         rootMenu = menu
         NSApp.activate()
         AppLog.popup.debug("Popup for \(folder.path, privacy: .private)")
@@ -61,22 +70,20 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
         clickWatcher.stop()
 
-        if let clickedFolder {
-            if clickedFolder.reveals {
-                EntryOpener.reveal(clickedFolder.url)
-            } else {
-                EntryOpener.open(clickedFolder.url)
-            }
-        }
+        clickAction?()
     }
 
     // MARK: NSMenuDelegate
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         let id = ObjectIdentifier(menu)
-        guard !populatedMenus.contains(id), let folder = folderByMenu[id] else { return }
+        guard !populatedMenus.contains(id), let container = containerByMenu[id] else { return }
         populatedMenus.insert(id)
-        populate(menu, with: folder)
+        switch container {
+        case .folder(let url): populate(menu, withFolder: url)
+        case .archive(let url): populate(menu, withArchive: url)
+        case .archiveFolder(let archive, let path): addEntries(of: path, in: archive, to: menu)
+        }
     }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
@@ -92,43 +99,55 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         }
     }
 
-    // MARK: Clicks on folder items
+    // MARK: Clicks on items with a submenu
 
-    /// A mouse button was released during tracking. If it was over a folder item (which has a
-    /// submenu and therefore no action), close the menu and open that folder afterwards.
+    /// A mouse button was released during tracking. If it was over an item with a submenu (which
+    /// has no action), close the menu and open the item afterwards. Folders inside an archive
+    /// have no `representedObject`, so clicking one does nothing.
     private func handleRelease(flags: CGEventFlags) {
-        guard let item = highlightedItem, item.submenu != nil,
-              let url = item.representedObject as? URL
-        else { return }
-        clickedFolder = (url, flags.contains(.maskAlternate))
+        guard let item = highlightedItem, item.submenu != nil else { return }
+        if let url = item.representedObject as? URL {
+            let reveals = flags.contains(.maskAlternate)
+            clickAction = { reveals ? EntryOpener.reveal(url) : EntryOpener.open(url) }
+        } else if let file = item.representedObject as? ArchiveFile {
+            clickAction = { Self.open(file) }
+        } else {
+            return
+        }
         rootMenu?.cancelTracking()
     }
 
     /// A secondary click during tracking. If it is over an item of a folder menu that stands for
-    /// a file or folder, attach that item's command menu as its submenu and swallow the click.
+    /// a file or folder (not a folder inside an archive), attach that item's command menu as its
+    /// submenu and swallow the click.
     private func handleSecondaryPress() -> Bool {
-        guard let item = highlightedItem, let url = item.representedObject as? URL,
-              let menu = item.menu, folderByMenu[ObjectIdentifier(menu)] != nil
+        guard let item = highlightedItem, let subject = commandSubject(of: item),
+              let menu = item.menu, containerByMenu[ObjectIdentifier(menu)] != nil
         else { return false }
         if commandsAttachment?.item === item {
             return true
         }
         restoreCommandsSubmenu()
 
-        let commands = ItemContextMenu(url: url)
+        let commands = ItemContextMenu(subject)
         let commandMenu = commands.makeMenu()
         // Keeps `highlightedItem` following the pointer into the command menu, so that a click
         // on a command is not taken for a click on the item.
         commandMenu.delegate = self
         commandsAttachment = (item, item.submenu, commands)
         item.submenu = commandMenu
-        AppLog.popup.debug("Commands for \(url.path, privacy: .private)")
+        AppLog.popup.debug("Commands for \(item.title, privacy: .private)")
         // A replaced submenu opens at once; a new one on a file item opens on the next mouse
         // movement, so post one at the pointer's current location.
         RunLoop.main.perform(inModes: [.common]) {
             Self.postMouseMovedInPlace()
         }
         return true
+    }
+
+    private func commandSubject(of item: NSMenuItem) -> ItemContextMenu.Subject? {
+        if let url = item.representedObject as? URL { return .item(url) }
+        return (item.representedObject as? ArchiveFile).map { .archiveFile($0) }
     }
 
     /// Restores after the highlight has moved on, so the item's own submenu does not reopen.
@@ -157,15 +176,19 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
 
     // MARK: Building
 
-    private func makeFolderMenu(for folder: URL) -> NSMenu {
-        let menu = NSMenu(title: folder.lastPathComponent)
+    private func container(at url: URL) -> Container {
+        FolderLinkResolver.isZipArchive(url) ? .archive(url) : .folder(url)
+    }
+
+    private func makeMenu(for container: Container) -> NSMenu {
+        let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
-        folderByMenu[ObjectIdentifier(menu)] = folder
+        containerByMenu[ObjectIdentifier(menu)] = container
         return menu
     }
 
-    private func populate(_ menu: NSMenu, with folder: URL) {
+    private func populate(_ menu: NSMenu, withFolder folder: URL) {
         let showsIcons = AppSettings.showsIcons()
         if AppSettings.showsOpenFolderItem() {
             addOpenFolderHeader(to: menu, for: folder, showsIcons: showsIcons)
@@ -190,16 +213,22 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
                 let item = NSMenuItem(title: entry.name, action: nil, keyEquivalent: "")
                 item.setAlwaysVisibleImage(showsIcons ? icon(for: entry) : nil)
                 item.representedObject = url
-                item.submenu = makeFolderMenu(for: url)
+                item.submenu = makeMenu(for: .folder(url))
                 menu.addItem(item)
-            } else if let target = FolderLinkResolver.linkedFolder(of: entry) {
+            } else if FolderLinkResolver.isZipArchive(entry) {
+                let item = NSMenuItem(title: entry.name, action: nil, keyEquivalent: "")
+                item.setAlwaysVisibleImage(showsIcons ? icon(for: entry) : nil)
+                item.representedObject = url
+                item.submenu = makeMenu(for: .archive(url))
+                menu.addItem(item)
+            } else if let target = FolderLinkResolver.linkedContainer(of: entry) {
                 let item = NSMenuItem(title: entry.name, action: nil, keyEquivalent: "")
                 // The link's own icon carries the alias arrow.
                 item.setAlwaysVisibleImage(
                     showsIcons ? NSWorkspace.shared.icon(forFile: entry.path).resized(to: Self.iconSize) : nil
                 )
                 item.representedObject = target
-                item.submenu = makeFolderMenu(for: target)
+                item.submenu = makeMenu(for: container(at: target))
                 menu.addItem(item)
             } else {
                 let item = actionItem(title: entry.name, url: url, action: #selector(openItem(_:)))
@@ -215,6 +244,52 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
                 url: folder,
                 action: #selector(openItem(_:))
             ))
+        }
+    }
+
+    private func populate(_ menu: NSMenu, withArchive url: URL) {
+        if AppSettings.showsOpenFolderItem() {
+            addOpenFolderHeader(to: menu, for: url, showsIcons: AppSettings.showsIcons())
+        }
+        do {
+            addEntries(of: "", in: try ZipArchive(url: url), to: menu)
+        } catch ZipArchiveError.notDownloaded {
+            menu.addItem(disabledItem(String(localized: "Not Downloaded")))
+        } catch {
+            menu.addItem(disabledItem(String(localized: "Cannot Read Archive")))
+        }
+    }
+
+    /// Lists one folder of an archive; "" is its top level.
+    private func addEntries(of folder: String, in archive: ZipArchive, to menu: NSMenu) {
+        let entries = archive.listEntries(of: folder, options: AppSettings.popupScanOptions())
+        if entries.isEmpty {
+            menu.addItem(disabledItem(String(localized: "No Items")))
+            return
+        }
+        let showsIcons = AppSettings.showsIcons()
+        let limit = AppSettings.popupMaxItemsPerFolder()
+        for entry in entries.prefix(limit) {
+            let item: NSMenuItem
+            if entry.isFolder {
+                item = NSMenuItem(title: entry.name, action: nil, keyEquivalent: "")
+                item.submenu = makeMenu(for: .archiveFolder(archive, path: entry.path))
+            } else if entry.typeIdentifier == UTType.symbolicLink.identifier {
+                // Its target is unknown until the whole archive is extracted.
+                item = disabledItem(entry.name)
+            } else {
+                item = NSMenuItem(title: entry.name, action: #selector(openArchiveFile(_:)), keyEquivalent: "")
+                item.target = self
+                item.representedObject = ArchiveFile(
+                    archive: archive, path: entry.path, name: entry.name, typeIdentifier: entry.typeIdentifier
+                )
+            }
+            item.setAlwaysVisibleImage(showsIcons ? icon(for: entry) : nil)
+            menu.addItem(item)
+        }
+        if entries.count > limit {
+            menu.addItem(.separator())
+            menu.addItem(disabledItem(String(localized: "\(entries.count - limit) more items…")))
         }
     }
 
@@ -278,6 +353,15 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     @objc private func openItem(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
         EntryOpener.open(url)
+    }
+
+    @objc private func openArchiveFile(_ sender: NSMenuItem) {
+        guard let file = sender.representedObject as? ArchiveFile else { return }
+        Self.open(file)
+    }
+
+    private static func open(_ file: ArchiveFile) {
+        ArchiveFileExtractor.extract(file) { EntryOpener.open($0) }
     }
 
     @objc private func revealItem(_ sender: NSMenuItem) {

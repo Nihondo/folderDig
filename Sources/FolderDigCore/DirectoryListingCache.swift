@@ -9,7 +9,7 @@ public struct DirectoryEntry: Sendable, Equatable {
     public var name: String
     public var path: String
     /// `true` for real folders only. Packages, symbolic links and aliases are `false`; the popup
-    /// resolves links to folders itself (`FolderLinkResolver.linkedFolder(of:)`).
+    /// resolves links to folders itself (`FolderLinkResolver.linkedContainer(of:)`).
     public var isFolder: Bool
     public var isHidden: Bool
     public var typeIdentifier: String?

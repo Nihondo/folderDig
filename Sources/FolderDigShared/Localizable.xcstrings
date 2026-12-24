@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” could not be extracted." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”を取り出せませんでした。"
+          }
+        }
+      }
+    },
     "%@ (default)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -94,6 +104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バックグラウンドエージェント"
+          }
+        }
+      }
+    },
+    "Cannot Read Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブを読み込めません"
           }
         }
       }
@@ -272,22 +292,22 @@
         }
       }
     },
-    "Hold the keys and right-click a folder (or a window's background) in Finder to show its contents instead of Finder's menu." : {
+    "Hold the keys and right-click a folder or ZIP archive (or a window's background) in Finder to show its contents instead of Finder's menu." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選んだキーを押しながら Finder でフォルダ（またはウインドウの背景）を右クリックすると、Finder のメニューの代わりにフォルダの中身を表示します。"
+            "value" : "選んだキーを押しながら Finder でフォルダや ZIP アーカイブ（またはウインドウの背景）を右クリックすると、Finder のメニューの代わりにフォルダの中身を表示します。"
           }
         }
       }
     },
-    "Hold the left button on a folder (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag." : {
+    "Hold the left button on a folder or ZIP archive (or a window's background) in Finder to show its contents. Releasing sooner, or moving the pointer, clicks or drags as usual. Avoid pausing before a drag." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finder でフォルダ（またはウインドウの背景）の上で左ボタンを押し続けると、中身を表示します。それより早く離すか、ポインタを動かした場合は、普段どおりのクリックやドラッグになります。ドラッグの前に止まらないよう注意してください。"
+            "value" : "Finder でフォルダや ZIP アーカイブ（またはウインドウの背景）の上で左ボタンを押し続けると、中身を表示します。それより早く離すか、ポインタを動かした場合は、普段どおりのクリックやドラッグになります。ドラッグの前に止まらないよう注意してください。"
           }
         }
       }
@@ -303,6 +323,16 @@
         }
       }
     },
+    "It is protected with a password. Open the archive itself to extract it." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードで保護されています。アーカイブ自体を開いて展開してください。"
+          }
+        }
+      }
+    },
     "Items per folder" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -310,6 +340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダごとの項目数"
+          }
+        }
+      }
+    },
+    "Its compression method is not supported. Open the archive itself to extract it." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この圧縮方式には対応していません。アーカイブ自体を開いて展開してください。"
           }
         }
       }
@@ -438,6 +478,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未許可"
+          }
+        }
+      }
+    },
+    "Not Downloaded" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードされていません"
           }
         }
       }
@@ -596,13 +646,12 @@
         }
       }
     },
-    "Select a folder." : {
-      "extractionState" : "stale",
+    "Select a folder or a ZIP archive." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダを選択してください。"
+            "value" : "フォルダか ZIP アーカイブを選択してください。"
           }
         }
       }
@@ -723,6 +772,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "状態"
+          }
+        }
+      }
+    },
+    "The archive is damaged or has changed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブが壊れているか、変更されています。"
           }
         }
       }

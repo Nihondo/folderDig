@@ -47,6 +47,7 @@
 			<key>NSSendFileTypes</key>
 			<array>
 				<string>public.folder</string>
+				<string>public.zip-archive</string>
 			</array>
 		</dict>
 	</array>
