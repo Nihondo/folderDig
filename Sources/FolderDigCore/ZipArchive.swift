@@ -17,6 +17,11 @@ final class ZipArchive: Sendable {
 
     private static let chunkSize = 256 << 10
     private static let quarantineAttribute = "com.apple.quarantine"
+    /// Limit for the paths kept in memory. Long, deeply nested names would otherwise take about a
+    /// hundred times their size in the archive.
+    private static let maxPathBytes = 128 << 20
+    /// Approximate cost of keeping one path, besides its text.
+    private static let pathOverhead = 64
 
     init(url: URL) throws {
         guard !Self.isPlaceholder(url) else { throw ZipArchiveError.notDownloaded }
@@ -26,6 +31,7 @@ final class ZipArchive: Sendable {
         var recordsByPath: [String: ZipRecord] = [:]
         var childPaths: [String: [String]] = ["": []]
         var listedPaths: Set<String> = [""]
+        var pathBytes = 0
         for record in try ZipDirectoryParser.records(in: file) {
             var path = record.path
             if record.isFolder {
@@ -35,6 +41,8 @@ final class ZipArchive: Sendable {
             }
             // Many archives have no records for folders, so derive them from the paths.
             while listedPaths.insert(path).inserted {
+                pathBytes += path.utf8.count + Self.pathOverhead
+                guard pathBytes <= Self.maxPathBytes else { throw ZipArchiveError.damaged }
                 let parent = Self.parentPath(of: path)
                 childPaths[parent, default: []].append(path)
                 path = parent
@@ -105,6 +113,7 @@ final class ZipArchive: Sendable {
 
         let source = try FileHandle(forReadingFrom: url)
         defer { try? source.close() }
+        let quarantine = try Self.quarantine(of: source)
         let header = try source.bytes(at: record.headerOffset, count: ZipDirectoryParser.localHeaderSize)
         guard header.uint32(0) == ZipDirectoryParser.localHeaderSignature else { throw ZipArchiveError.damaged }
         let dataOffset = record.headerOffset
@@ -121,7 +130,9 @@ final class ZipArchive: Sendable {
             guard output.count == record.uncompressedSize, output.checksum == record.checksum else {
                 throw ZipArchiveError.damaged
             }
-            try copyQuarantine(to: destination)
+            if let quarantine {
+                try Self.setQuarantine(quarantine, on: destination)
+            }
             try FileManager.default.setAttributes(
                 [.posixPermissions: isReadOnly ? 0o400 : 0o600],
                 ofItemAtPath: destination.path
@@ -166,14 +177,26 @@ final class ZipArchive: Sendable {
         }
     }
 
-    private func copyQuarantine(to destination: URL) throws {
-        let name = Self.quarantineAttribute
-        let size = getxattr(url.path, name, nil, 0, 0, 0)
-        guard size > 0 else { return }
+    /// The quarantine attribute of the open archive, or `nil` if it has none. Any other failure is an
+    /// error, so that a file is never extracted without the attribute by mistake.
+    private static func quarantine(of file: FileHandle) throws -> [UInt8]? {
+        let size = fgetxattr(file.fileDescriptor, quarantineAttribute, nil, 0, 0, 0)
+        guard size >= 0 else {
+            let code = errno
+            if code == ENOATTR || code == ENOTSUP { return nil }
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        }
         var value = [UInt8](repeating: 0, count: size)
-        guard getxattr(url.path, name, &value, size, 0, 0) == size,
-              setxattr(destination.path, name, value, size, 0, 0) == 0
-        else { throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: destination.path]) }
+        guard fgetxattr(file.fileDescriptor, quarantineAttribute, &value, size, 0, 0) == size else {
+            throw POSIXError(.EIO)
+        }
+        return value
+    }
+
+    private static func setQuarantine(_ value: [UInt8], on destination: URL) throws {
+        guard setxattr(destination.path, quarantineAttribute, value, value.count, 0, 0) == 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
     }
 }
 

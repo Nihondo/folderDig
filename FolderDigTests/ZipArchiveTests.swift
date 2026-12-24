@@ -84,6 +84,15 @@ final class ZipArchiveTests: XCTestCase {
         }
     }
 
+    func testLongNestedPathsCannotExhaustMemory() throws {
+        let component = String(repeating: "x", count: 320)
+        let items = (0..<40).map { index in
+            Item("\(index)/" + Array(repeating: component, count: 199).joined(separator: "/"))
+        }
+        XCTAssertEqual(names(try open([items[0]]), ""), ["0"])
+        XCTAssertThrowsError(try open(items)) { XCTAssertEqual($0 as? ZipArchiveError, .damaged) }
+    }
+
     // MARK: Extraction
 
     func testExtractsDeflatedAndStoredFiles() throws {

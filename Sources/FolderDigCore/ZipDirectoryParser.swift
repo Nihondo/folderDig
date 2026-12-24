@@ -41,7 +41,7 @@ enum ZipDirectoryParser {
     private static let zip64LocatorSize = 20
 
     /// Limits that keep a crafted archive from using excessive memory.
-    private static let maxDirectorySize: UInt64 = 256 << 20
+    private static let maxDirectorySize: UInt64 = 64 << 20
     private static let maxPathDepth = 200
 
     static func records(in file: FileHandle) throws -> [ZipRecord] {

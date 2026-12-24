@@ -75,8 +75,8 @@ Services menu ─────NSServices─────▶   ├ ModifierClickMon
 ### ZIP archives (2026-12-24)
 
 - Entries whose type conforms to `public.zip-archive` (`.zip`, also `.jar` and `.cbz`; not Office documents or `.epub`) become lazy submenus, and modifier-click, long press and the Services entry (`NSSendFileTypes`) accept them as roots. `PopupMenuController.Container` says what a menu lists: a folder, an archive, or a folder inside an archive.
-- `ZipDirectoryParser` (Core) reads only the central directory (ZIP64, data before the archive). There is no public Apple API for ZIP listing, and own code was needed for names anyway: names without the UTF-8 flag are tried as UTF-8 (macOS omits the flag), then code page 932, then 437, for the whole archive at once. Input is untrusted: check every offset, drop paths with `..`, cap directory size and depth. Path separators are compared as bytes/scalars, because "/" plus a combining mark is a different `Character`.
-- `ZipArchive` (Core, Sendable) holds the tree and extracts one file (stored or deflate) with size and CRC-32 checks. It copies `com.apple.quarantine` from the archive and never sets the executable bit, so extraction does not bypass Gatekeeper. Symbolic links are listed disabled and never created.
+- `ZipDirectoryParser` (Core) reads only the central directory (ZIP64, data before the archive). There is no public Apple API for ZIP listing, and own code was needed for names anyway: names without the UTF-8 flag are tried as UTF-8 (macOS omits the flag), then code page 932, then 437, for the whole archive at once. Input is untrusted: check every offset, drop paths with `..`, cap directory size (64 MB), depth and the memory for derived paths (128 MB). Path separators are compared as bytes/scalars, because "/" plus a combining mark is a different `Character`.
+- `ZipArchive` (Core, Sendable) holds the tree and extracts one file (stored or deflate) with size and CRC-32 checks. It copies `com.apple.quarantine` from the open archive (any read error other than "no attribute" fails the extraction) and never sets the executable bit, so extraction does not bypass Gatekeeper. Symbolic links are listed disabled and never created.
 - It is parsed again for every popup (100,000 entries: 0.12 s). A dataless cloud file (`SF_DATALESS`) is refused with `notDownloaded`, because reading it on hover would download the whole archive on the main thread.
 - `ArchiveFileExtractor` extracts off the main thread to `<tmp>/com.dmng.folderDig.extracted/<UUID>/` and deletes folders older than 24 h on the next extraction. Files to be opened are read-only, so edits are not lost with the temporary copy; Copy makes a writable one. `terminateWhenIdle()` waits for `isExtracting`.
 - `representedObject` is an `ArchiveFile` for files inside an archive and `nil` for folders inside one, which have no click action or command menu. Nested ZIP archives are plain files.
@@ -178,7 +178,7 @@ Verified manually by the user (before the removal, same code paths):
 - ⌘-right-click, ⌥⇧-right-click and ⌃-click (left button) open the popup with the matching key sets. Plain clicks and drags are unaffected.
 - Modifier-right-click on a Finder alias of a folder shows the original folder's contents.
 
-Verified without a tracking menu (2026-12-24): 35 unit tests, and a scratch harness that ran the real `PopupMenuController` on ZIP archives (listing, root archive, link to an archive, damaged archive, opening a file).
+Verified without a tracking menu (2026-12-24): 36 unit tests, and a scratch harness that ran the real `PopupMenuController` on ZIP archives (listing, root archive, link to an archive, damaged archive, opening a file).
 
 Verified manually by the user with a notarized build in /Applications (2026-12-24): ZIP archives in the popup (browsing, opening, command menu) and on ZIP files in Finder.
 
