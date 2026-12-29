@@ -97,13 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func startModifierClickMonitor() {
         let monitor = ModifierClickMonitor(
             onFolder: { [weak self] folder in
-                // The monitor calls this from a main-queue block. The menu runs until it is closed, and
-                // a block that has not returned holds up the main queue, so start from the run loop.
-                RunLoop.main.perform {
-                    MainActor.assumeIsolated {
-                        self?.popup.show(for: folder)
-                    }
-                }
+                self?.showPopup(for: folder)
             },
             onHeldDrag: { [weak self] location in
                 self?.popup.pointerDragged(to: location)
@@ -111,6 +105,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         monitor.start()
         modifierClickMonitor = monitor
+    }
+
+    /// Shows the popup from the run loop. Both callers run in a main-queue block or task. The menu
+    /// runs until it is closed, and a block that has not returned holds up the main queue, which
+    /// among other things keeps videos and sounds in the preview from playing.
+    private func showPopup(for folder: URL, onClose: (@MainActor @Sendable () -> Void)? = nil) {
+        RunLoop.main.perform { [weak self] in
+            MainActor.assumeIsolated {
+                self?.popup.show(for: folder)
+                onClose?()
+            }
+        }
     }
 
     /// Sparkle relaunched the app after an update, so the agent (which quit for the update) is
@@ -138,9 +144,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func handleServiceRequest(for folder: URL) {
         hasHandledServiceRequest = true
-        popup.show(for: folder)
-        if mode == .interactive {
-            terminateWhenIdle()
+        showPopup(for: folder) { [weak self] in
+            guard let self, self.mode == .interactive else { return }
+            self.terminateWhenIdle()
         }
     }
 

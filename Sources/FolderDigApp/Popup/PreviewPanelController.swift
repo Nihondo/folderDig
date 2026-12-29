@@ -1,8 +1,9 @@
 // MARK: - PreviewPanelController.swift
-// Shows a still preview of the highlighted file beside the open popup menu. Space turns it on and off;
-// while it is on, it follows the highlighted file. Optionally, images are shown without a key press
-// once the pointer rests on them. The menu keeps all input, so the preview cannot be scrolled; the
-// Quick Look command (QuickLookPresenter) opens the full panel.
+// Shows a preview of the highlighted file beside the open popup menu. Space turns it on and off;
+// while it is on, it follows the highlighted file. Videos and sounds play at once; other files are a
+// still picture. Optionally, images are shown without a key press once the pointer rests on them. The
+// menu keeps all input, so the preview cannot be scrolled or paused; the Quick Look command
+// (QuickLookPresenter) opens the full panel.
 
 import AppKit
 import QuickLookThumbnailing
@@ -23,14 +24,19 @@ final class PreviewPanelController {
     /// Copies of files inside archives, kept until the popup closes.
     private var extractedCopies: [String: URL] = [:]
     private var panel: PreviewPanel?
+    private var player: PreviewMediaPlayer?
 
     private static let maxImageSize = CGSize(width: 480, height: 480)
+    /// Sounds have only a cover or a generic picture.
+    private static let maxSoundImageSize = CGSize(width: 240, height: 240)
     private static let iconSize = CGSize(width: 128, height: 128)
     /// Larger files inside archives show their icon only.
     private static let maxExtractedSize: UInt64 = 100 << 20
     /// Keeps files that the pointer only passes from being loaded.
     private static let followDelay: TimeInterval = 0.1
     private static let automaticDelay: TimeInterval = 0.3
+    /// Keeps the pointer from setting off a sound on every file it passes.
+    private static let mediaFollowDelay: TimeInterval = 0.3
 
     // MARK: Input from the popup
 
@@ -41,7 +47,7 @@ final class PreviewPanelController {
         cancelLoading()
         subject = newSubject
         if let newSubject, isFollowing {
-            load(newSubject, after: Self.followDelay)
+            load(newSubject, after: newSubject.isMedia ? Self.mediaFollowDelay : Self.followDelay)
             return
         }
         panel?.orderOut(nil)
@@ -89,8 +95,11 @@ final class PreviewPanelController {
         RunLoop.main.add(timer, forMode: .common)
     }
 
+    /// Also stops the video or sound that is playing.
     private func cancelLoading() {
         generation += 1
+        player?.stop()
+        player = nil
         timer?.invalidate()
         timer = nil
         if let request {
@@ -138,7 +147,10 @@ final class PreviewPanelController {
         let current = generation
         let scale = Self.pointerScreen?.backingScaleFactor ?? 2
         let request = QLThumbnailGenerator.Request(
-            fileAt: url, size: Self.maxImageSize, scale: scale, representationTypes: .thumbnail
+            fileAt: url,
+            size: subject.isSound ? Self.maxSoundImageSize : Self.maxImageSize,
+            scale: scale,
+            representationTypes: .thumbnail
         )
         self.request = request
         QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] thumbnail, _ in
@@ -146,12 +158,15 @@ final class PreviewPanelController {
             MainRunLoop.perform {
                 guard let self, self.generation == current else { return }
                 self.request = nil
-                guard let image else {
+                if let image {
+                    let size = CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
+                    self.show(NSImage(cgImage: image, size: size), name: subject.name)
+                } else {
                     self.showIcon(of: subject)
-                    return
                 }
-                let size = CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
-                self.show(NSImage(cgImage: image, size: size), name: subject.name)
+                if subject.isMedia {
+                    self.play(url)
+                }
             }
         }
     }
@@ -160,13 +175,35 @@ final class PreviewPanelController {
         show(subject.icon.resized(to: Self.iconSize), name: subject.name)
     }
 
+    /// Plays the file in the panel, which already shows its picture. The picture stays if macOS
+    /// cannot play the file.
+    private func play(_ url: URL) {
+        let current = generation
+        PreviewMediaPlayer.load(url) { [weak self] media in
+            guard let self, let media, self.generation == current, let panel = self.panel else { return }
+            let player = PreviewMediaPlayer(media)
+            self.player = player
+            self.place(panel, size: panel.showPlayback(
+                of: player.player,
+                videoSize: media.videoSize.map { $0.scaledDown(toFit: Self.maxImageSize) },
+                duration: media.duration
+            ))
+            player.play { [weak panel] time in
+                panel?.updatePlayback(time: time)
+            }
+        }
+    }
+
     // MARK: Panel
 
     private func show(_ image: NSImage, name: String) {
-        guard let screen = Self.pointerScreen else { return }
         let panel = panel ?? PreviewPanel()
         self.panel = panel
-        let size = panel.setContent(image: image, name: name)
+        place(panel, size: panel.setContent(image: image, name: name))
+    }
+
+    private func place(_ panel: PreviewPanel, size: CGSize) {
+        guard let screen = Self.pointerScreen else { return }
         let pointer = NSEvent.mouseLocation
         panel.setFrame(
             PreviewPanelLayout.frame(
@@ -232,6 +269,15 @@ private extension ItemContextMenu.Subject {
         type?.conforms(to: .image) == true
     }
 
+    var isSound: Bool {
+        type?.conforms(to: .audio) == true
+    }
+
+    /// Videos and sounds. Playlists are neither, so a preview never loads what they point to.
+    var isMedia: Bool {
+        isSound || type?.conforms(to: .movie) == true
+    }
+
     @MainActor var icon: NSImage {
         switch self {
         case .item(let url): NSWorkspace.shared.icon(forFile: url.path)
@@ -240,52 +286,9 @@ private extension ItemContextMenu.Subject {
     }
 }
 
-/// A panel with an image and a file name. It never takes the focus or the mouse, so the menu keeps tracking.
-private final class PreviewPanel: NSPanel {
-    private let imageView = NSImageView()
-    private let nameLabel = NSTextField(labelWithString: "")
-
-    private static let padding: CGFloat = 12
-    private static let labelHeight: CGFloat = 18
-    private static let minContentWidth: CGFloat = 160
-
-    init() {
-        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        level = .popUpMenu
-        ignoresMouseEvents = true
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        hidesOnDeactivate = false
-        isReleasedWhenClosed = false
-        animationBehavior = .none
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        let background = NSVisualEffectView()
-        background.material = .menu
-        background.state = .active
-        background.wantsLayer = true
-        background.layer?.cornerRadius = 12
-        background.layer?.masksToBounds = true
-        imageView.imageScaling = .scaleProportionallyDown
-        nameLabel.alignment = .center
-        nameLabel.lineBreakMode = .byTruncatingMiddle
-        nameLabel.font = .menuFont(ofSize: 0)
-        background.addSubview(imageView)
-        background.addSubview(nameLabel)
-        contentView = background
-    }
-
-    /// Lays out the content and returns the size the panel needs for it.
-    func setContent(image: NSImage, name: String) -> CGSize {
-        imageView.image = image
-        nameLabel.stringValue = name
-        let padding = Self.padding
-        let width = max(image.size.width, Self.minContentWidth)
-        nameLabel.frame = CGRect(x: padding, y: padding, width: width, height: Self.labelHeight)
-        imageView.frame = CGRect(
-            x: padding, y: padding * 2 + Self.labelHeight, width: width, height: image.size.height
-        )
-        return CGSize(width: width + padding * 2, height: image.size.height + Self.labelHeight + padding * 3)
+private extension CGSize {
+    func scaledDown(toFit limit: CGSize) -> CGSize {
+        let scale = min(1, limit.width / width, limit.height / height)
+        return CGSize(width: (width * scale).rounded(), height: (height * scale).rounded())
     }
 }

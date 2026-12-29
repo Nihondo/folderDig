@@ -96,7 +96,8 @@ You can also open the popup from Finder's standard context menu without using lo
 Point at a file in the popup and press **Space** to show a preview beside the menu. The menu stays open, and the preview changes as you point at other files. Press **Space** again to hide it.
 
 - To preview images just by pointing at them, turn on **Preview images automatically** in the **Popup Menu** pane.
-- The preview is a still picture of the file. To scroll or turn pages, right-click the file and choose **Quick Look**.
+- Videos and sounds play at once, at the current system volume. Playback stops when you press **Space** again, point at another item or close the menu. A file in a format that macOS cannot play shows only its picture or icon.
+- Other files are shown as a still picture. To scroll, turn pages, or pause and skip in a video, right-click the file and choose **Quick Look**.
 - Folders and ZIP archives have no preview, because their contents open as a submenu. Files that are not downloaded from cloud storage, and files over 100 MB inside a ZIP archive, show only their icon.
 - Requires **Accessibility** permission.
 

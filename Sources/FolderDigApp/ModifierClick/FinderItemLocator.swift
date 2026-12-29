@@ -13,6 +13,7 @@ enum FinderItemLocator {
     /// Upper bound for each AX request; the caller runs inside an event tap callback.
     private static let messagingTimeout: Float = 0.2
     private static let maxAncestorLevels = 12
+    private static let desktopSubrole = "AXDesktop"
 
     /// Roles of elements that represent one item but keep its URL on a descendant.
     private static let itemRowRoles: Set<String> = [kAXRowRole, kAXCellRole]
@@ -65,14 +66,16 @@ enum FinderItemLocator {
                 // A row without a URL: the sidebar.
                 return folder
             }
+            // Before the checks that infer something from the listed items: the desktop also shows
+            // volumes, whose common parent is /Volumes.
+            if containerRoles.contains(role), isDesktop(element) {
+                return FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+            }
             if role == kAXGroupRole, let url = smallGroupItemURL(element) {
                 // Icon view: a small group wrapping one item's icon and name.
                 return FolderLinkResolver.container(for: url)
             }
             if containerRoles.contains(role) {
-                if isDesktop(element) {
-                    return FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
-                }
                 // Column view: the scroll area that holds all columns. Its first items belong to
                 // the leftmost column, not to the empty area that was clicked.
                 if role == kAXScrollAreaRole,
@@ -143,8 +146,10 @@ enum FinderItemLocator {
         return children.lazy.compactMap(fileURL(of:)).first
     }
 
-    /// The desktop is a scroll area that has no window ancestor.
+    /// The desktop is a group in a scroll area, both with the subrole `AXDesktop` (macOS 27.2). A
+    /// scroll area that has no window ancestor counts too, in case the subrole is missing.
     private static func isDesktop(_ element: AXUIElement) -> Bool {
+        if string(element, kAXSubroleAttribute) == desktopSubrole { return true }
         guard string(element, kAXRoleAttribute) == kAXScrollAreaRole else { return false }
         var current = parent(of: element)
         while let ancestor = current {

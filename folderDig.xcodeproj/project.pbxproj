@@ -41,6 +41,7 @@
 		92C727D4E2E50702721BAA70 /* DirectoryScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8BE438751788DC398CB85E /* DirectoryScanner.swift */; };
 		961B3459344AE9F2E9FC0875 /* EntryOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = D95384FBFDE341C95FB16675 /* EntryOpener.swift */; };
 		9A4A3D19ABD254B4F8B82E8C /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 2ED0E2E5397B1AE75DE78E52 /* AppIcon.icon */; };
+		A4083660DC41BDD7DC1C60E0 /* PreviewMediaPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3078A98F773109E3A51F187 /* PreviewMediaPlayer.swift */; };
 		A787BA3C24EB77EC08DCD197 /* LongPressTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EAAC0D98C149322A80F6232 /* LongPressTrackerTests.swift */; };
 		AA24BB25C5FD9CCAC469D0F6 /* URL+CloudPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1906E6E4E6C4A59A8593E1 /* URL+CloudPlaceholder.swift */; };
 		AA74F505FEB8B37379A17337 /* MainRunLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB7729E1C7B50F60A6E3ADE /* MainRunLoop.swift */; };
@@ -48,6 +49,7 @@
 		B07197E4AAFAD0627D644306 /* TemporaryTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCB0D065147FB629AC6F4DE /* TemporaryTree.swift */; };
 		B4CFE58C8BC359780CFC838D /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72CBB2132549862836A72C20 /* SharedConstants.swift */; };
 		B7799FF39CA8AFB7D70C4D64 /* FinderSidebarLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3D0C7054EBAB063398B69A /* FinderSidebarLocations.swift */; };
+		BACA486EDBD9E49282264C6D /* PreviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF54B7A03ECBAD7ACBDE9532 /* PreviewPanel.swift */; };
 		C07BDAB849B387E1F54E502F /* AppLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40832F37F31C75A96A7194A8 /* AppLog.swift */; };
 		C5BBF51407955F3F0BE4300A /* ModifierClickKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */; };
 		C8B3966AD25F0AF47A36DB53 /* ScanOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8471A269BA784935EBB92403 /* ScanOptions.swift */; };
@@ -103,6 +105,8 @@
 		A8FC9F7B571C1EF48100D51E /* NSMenuItem+VisibleImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSMenuItem+VisibleImage.swift"; sourceTree = "<group>"; };
 		AAA93514C62DF68E509BB65F /* FinderItemLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderItemLocator.swift; sourceTree = "<group>"; };
 		AD73A0A3D7AFCAC7AB79610A /* folderDig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = folderDig.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF54B7A03ECBAD7ACBDE9532 /* PreviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanel.swift; sourceTree = "<group>"; };
+		B3078A98F773109E3A51F187 /* PreviewMediaPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewMediaPlayer.swift; sourceTree = "<group>"; };
 		B9B35CB453FEF445AE741A84 /* PreviewPanelLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanelLayout.swift; sourceTree = "<group>"; };
 		C8BC95D4B7201B5A0AAC5757 /* DirectoryListingCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryListingCache.swift; sourceTree = "<group>"; };
 		CA6FF73F0527AD518CB45B65 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
@@ -294,6 +298,8 @@
 				9AB7729E1C7B50F60A6E3ADE /* MainRunLoop.swift */,
 				317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */,
 				8F8D114E64A0D85958FF5744 /* PopupMenuController.swift */,
+				B3078A98F773109E3A51F187 /* PreviewMediaPlayer.swift */,
+				AF54B7A03ECBAD7ACBDE9532 /* PreviewPanel.swift */,
 				4412DBB04D8C0C2A5B9233B2 /* PreviewPanelController.swift */,
 				73B23F5EA579DFDC440C3113 /* QuickLookPresenter.swift */,
 			);
@@ -480,6 +486,8 @@
 				F12A9628735745CFD4127A6C /* ModifierClickMonitor.swift in Sources */,
 				4CE29826D6127CA41C224170 /* NSMenuItem+VisibleImage.swift in Sources */,
 				22F119122C5C8110F79B8FF5 /* PopupMenuController.swift in Sources */,
+				A4083660DC41BDD7DC1C60E0 /* PreviewMediaPlayer.swift in Sources */,
+				BACA486EDBD9E49282264C6D /* PreviewPanel.swift in Sources */,
 				72A2338B0A8E4E33E742EDF5 /* PreviewPanelController.swift in Sources */,
 				267D0BAAB45CDC0B38D4EB2B /* PreviewPanelLayout.swift in Sources */,
 				EECBCB5BEB9892685CF6D85F /* QuickLookPresenter.swift in Sources */,
