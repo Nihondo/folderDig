@@ -125,6 +125,8 @@ Right-click (or **⌃-click**) any file or folder inside the popup menu to open 
 - **Share ▸** — Opens macOS sharing options.
 - **Move to Trash** — Moves the item to the Trash immediately, just like Finder's Move to Trash.
 
+On a Finder alias to a folder or ZIP archive, **Open**, **Open With**, **Open in Terminal** and **Quick Look** use the original. All other actions, including **Move to Trash**, apply to the alias itself.
+
 > Item actions inside the popup menu require **Accessibility** permission.
 
 ## Settings
@@ -145,7 +147,7 @@ Open `folderDig.app` from the Applications folder to show the settings window, t
 | | Show “Open” item for each folder | Starts each folder menu with **Open "name"** (default: on). When off, click a folder item directly to open it; the folder the popup was opened for can no longer be opened from the popup. |
 | | Show hidden files | Includes hidden files and folders such as dotfiles (default: off). |
 | | Show folders first | Lists folders before files (default: on). |
-| | Sort by | Orders items by **Name** (default), **Date Modified** or **Date Added**. Dates sort from newest to oldest. Files in ZIP archives use their modification date for both. |
+| | Sort by | Orders items by **Name** (default), **Date Modified** or **Date Added**. Dates sort from newest to oldest. Items in ZIP archives use their modification date for both. |
 | | Preview images automatically | Previews an image when the pointer rests on it, without pressing Space (default: off). |
 | **Updates** | Check for Updates… | Checks for a new version immediately. Also displays the current version and last check date. |
 | | Check for updates automatically | Checks once a day (default: on). |

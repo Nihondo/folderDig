@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var serviceProvider: FinderServiceProvider?
     private var modifierClickMonitor: ModifierClickMonitor?
     private var hasHandledServiceRequest = false
+    /// Waits to quit the interactive instance. There is at most one, and a new Services request ends it.
+    private var idleQuitTask: Task<Void, Never>?
 
     /// Delay before the interactive instance shows settings, so that a launch caused by a
     /// Services request goes straight to the popup.
@@ -144,6 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func handleServiceRequest(for folder: URL) {
         hasHandledServiceRequest = true
+        idleQuitTask?.cancel()
         showPopup(for: folder) { [weak self] in
             guard let self, self.mode == .interactive else { return }
             self.terminateWhenIdle()
@@ -154,17 +157,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// such as Quick Look or a sharing service, or an Open With or Move to Trash request that is
     /// still being sent, or a file being extracted from a ZIP archive. The settings window, if shown, quits the app when it closes instead.
     private func terminateWhenIdle() {
-        Task { @MainActor [weak self] in
-            var wasExtracting = false
-            repeat {
-                wasExtracting = ArchiveFileExtractor.isExtracting
-                try? await Task.sleep(for: Self.idleQuitDelay)
-            } while wasExtracting || ArchiveFileExtractor.isExtracting
-            while NSApp.windows.contains(where: \.isVisible) {
-                try? await Task.sleep(for: Self.idleQuitPollInterval)
+        idleQuitTask?.cancel()
+        idleQuitTask = Task { @MainActor [weak self] in
+            var delay = Self.idleQuitDelay
+            while true {
+                let wasBusy = ArchiveFileExtractor.isExtracting
+                do {
+                    try await Task.sleep(for: delay)
+                } catch {
+                    // Another Services request came; its popup starts a new wait when it closes.
+                    return
+                }
+                guard let self else { return }
+                // Check everything again after each wait: work can start while a window is open.
+                if wasBusy || ArchiveFileExtractor.isExtracting || self.popup.isShowing {
+                    delay = Self.idleQuitDelay
+                } else if NSApp.windows.contains(where: \.isVisible) {
+                    delay = Self.idleQuitPollInterval
+                } else {
+                    NSApp.terminate(nil)
+                    return
+                }
             }
-            guard let self, !self.settings.isVisible else { return }
-            NSApp.terminate(nil)
         }
     }
 

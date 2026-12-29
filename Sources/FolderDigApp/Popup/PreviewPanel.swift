@@ -76,7 +76,9 @@ final class PreviewPanel: NSPanel {
         return layOut(contentSize: videoSize ?? imageView.image?.size ?? .zero, showsPlayback: true)
     }
 
+    /// The player reports NaN while it has no valid position; formatting that would crash.
     func updatePlayback(time: TimeInterval) {
+        guard time.isFinite else { return }
         let time = min(max(time, 0), duration)
         progressBar.doubleValue = time
         elapsedLabel.stringValue = timeText(time)

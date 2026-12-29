@@ -50,7 +50,8 @@ enum FolderLinkResolver {
               FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory),
               isDirectory.boolValue
         else { return false }
-        let values = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isPackageKey])
+        // The values of a symbolic link describe the link itself, which is never a package.
+        let values = try? URL(fileURLWithPath: path).resolvingSymlinksInPath().resourceValues(forKeys: [.isPackageKey])
         return values?.isPackage != true
     }
 

@@ -14,6 +14,8 @@ enum FinderItemLocator {
     private static let messagingTimeout: Float = 0.2
     private static let maxAncestorLevels = 12
     private static let desktopSubrole = "AXDesktop"
+    /// Verified on macOS 27.2.
+    private static let sidebarHeaderIdentifier = "xSidebarHeader"
 
     /// Roles of elements that represent one item but keep its URL on a descendant.
     private static let itemRowRoles: Set<String> = [kAXRowRole, kAXCellRole]
@@ -130,10 +132,11 @@ enum FinderItemLocator {
         return nil
     }
 
-    /// The text of a row's first cell.
+    /// The text of a sidebar row's first cell, or `nil` for a section header.
     private static func rowTitle(_ row: AXUIElement) -> String? {
         for cell in children(of: row) {
             for child in children(of: cell) where string(child, kAXRoleAttribute) == kAXStaticTextRole {
+                guard string(child, kAXIdentifierAttribute) != sidebarHeaderIdentifier else { return nil }
                 return string(child, kAXValueAttribute)
             }
         }

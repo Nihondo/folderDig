@@ -15,10 +15,15 @@ enum FinderSidebarLocations {
     /// The folder for the `occurrence`-th sidebar row (0-based, counted from the top) named `name`,
     /// or `nil` when no sidebar location has that name (Recents, AirDrop, tags, devices, headers).
     static func folder(named name: String, occurrence: Int) -> URL? {
+        location(named: name, occurrence: occurrence, in: locations())
+            .flatMap { FolderLinkResolver.container(for: $0.url) }
+    }
+
+    /// `nil` when there are fewer locations with that name: the row is something else, such as a tag.
+    static func location(named name: String, occurrence: Int, in locations: [Location]) -> Location? {
         let key = comparableName(name)
-        let matches = locations().filter { comparableName($0.name) == key }
-        guard !matches.isEmpty else { return nil }
-        return FolderLinkResolver.container(for: matches[min(occurrence, matches.count - 1)].url)
+        let matches = locations.filter { comparableName($0.name) == key }
+        return matches.indices.contains(occurrence) ? matches[occurrence] : nil
     }
 
     /// The sidebar writes some names differently from the file system: "iCloud Drive" has a
@@ -34,11 +39,12 @@ enum FinderSidebarLocations {
     }
 
     /// Candidates in sidebar order (Favorites, then Locations), so that the n-th row with a name
-    /// matches the n-th candidate with it.
+    /// matches the n-th candidate with it. A folder that is in both sections has two rows, so it is
+    /// listed twice.
     static func locations() -> [Location] {
         let reader: SharedFileListReading = SharedFileListReader()
         var result = reader.items(in: .favoriteItems)
-        var paths = Set(result.map(\.url.standardizedFileURL.path))
+        var paths: Set<String> = []
         func appendIfNew(_ location: Location) {
             guard paths.insert(location.url.standardizedFileURL.path).inserted else { return }
             result.append(location)

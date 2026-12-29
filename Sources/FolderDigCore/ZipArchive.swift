@@ -8,12 +8,37 @@ import Foundation
 import UniformTypeIdentifiers
 import zlib
 
+/// A path in an archive, compared by its bytes. Equal strings can differ in their Unicode normalization,
+/// and an archive can hold a file for each form.
+private struct ArchivePath: Hashable {
+    private let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        let isEqual = lhs.text.utf8.withContiguousStorageIfAvailable { left in
+            rhs.text.utf8.withContiguousStorageIfAvailable { right in
+                left.count == right.count
+                    && (left.isEmpty || memcmp(left.baseAddress!, right.baseAddress!, left.count) == 0)
+            }
+        }
+        return (isEqual ?? nil) ?? lhs.text.utf8.elementsEqual(rhs.text.utf8)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        var text = text
+        text.withUTF8 { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
+    }
+}
+
 final class ZipArchive: Sendable {
     let url: URL
-    /// Files and symbolic links only.
-    private let recordsByPath: [String: ZipRecord]
+    /// Folders are included if the archive has a record for them.
+    private let recordsByPath: [ArchivePath: ZipRecord]
     /// Paths of the direct children of each folder; "" is the top level.
-    private let childPaths: [String: [String]]
+    private let childPaths: [ArchivePath: [String]]
 
     private static let chunkSize = 256 << 10
     private static let quarantineAttribute = "com.apple.quarantine"
@@ -28,23 +53,22 @@ final class ZipArchive: Sendable {
         let file = try FileHandle(forReadingFrom: url)
         defer { try? file.close() }
 
-        var recordsByPath: [String: ZipRecord] = [:]
-        var childPaths: [String: [String]] = ["": []]
-        var listedPaths: Set<String> = [""]
+        var recordsByPath: [ArchivePath: ZipRecord] = [:]
+        var childPaths: [ArchivePath: [String]] = [ArchivePath(""): []]
+        var listedPaths: Set<ArchivePath> = [ArchivePath("")]
         var pathBytes = 0
         for record in try ZipDirectoryParser.records(in: file) {
             var path = record.path
             if record.isFolder {
-                childPaths[path, default: []] += []
-            } else {
-                recordsByPath[path] = record
+                childPaths[ArchivePath(path), default: []] += []
             }
+            recordsByPath[ArchivePath(path)] = record
             // Many archives have no records for folders, so derive them from the paths.
-            while listedPaths.insert(path).inserted {
+            while listedPaths.insert(ArchivePath(path)).inserted {
                 pathBytes += path.utf8.count + Self.pathOverhead
                 guard pathBytes <= Self.maxPathBytes else { throw ZipArchiveError.damaged }
                 let parent = Self.parentPath(of: path)
-                childPaths[parent, default: []].append(path)
+                childPaths[ArchivePath(parent), default: []].append(path)
                 path = parent
             }
         }
@@ -59,13 +83,14 @@ final class ZipArchive: Sendable {
     /// `path` of each entry is its path in the archive.
     func listEntries(of folder: String, options: ScanOptions) -> [DirectoryEntry] {
         var typesByExtension: [String: String] = [:]
-        let entries = (childPaths[folder] ?? []).map { path in
+        let entries = (childPaths[ArchivePath(folder)] ?? []).map { path in
+            let record = recordsByPath[ArchivePath(path)]
             let name = Self.fileName(of: path)
-            let isFolder = childPaths[path] != nil
+            let isFolder = childPaths[ArchivePath(path)] != nil
             let type: String?
             if isFolder {
                 type = UTType.folder.identifier
-            } else if recordsByPath[path]?.isSymbolicLink == true {
+            } else if record?.isSymbolicLink == true {
                 type = UTType.symbolicLink.identifier
             } else {
                 let fileExtension = (name as NSString).pathExtension
@@ -73,13 +98,14 @@ final class ZipArchive: Sendable {
                 typesByExtension[fileExtension] = type
             }
             // An archive does not record when an item was added, so that order uses this date too.
-            let date = options.sortOrder == .name ? nil : recordsByPath[path]?.modificationDate
+            let date = options.sortOrder == .name ? nil : record?.modificationDate
             return DirectoryEntry(
                 name: name,
                 path: path,
                 isFolder: isFolder,
                 // macOS stores extended attributes of the archived files in "__MACOSX".
-                isHidden: name.hasPrefix(".") || path == "__MACOSX",
+                // A "." before a combining mark is not equal to the character ".", so compare bytes.
+                isHidden: name.utf8.first == UInt8(ascii: ".") || path == "__MACOSX",
                 typeIdentifier: type,
                 modificationDate: date,
                 addedDate: date
@@ -102,14 +128,14 @@ final class ZipArchive: Sendable {
 
     /// The size a file has once it is extracted, as the archive declares it.
     func fileSize(at path: String) -> UInt64? {
-        recordsByPath[path]?.uncompressedSize
+        recordsByPath[ArchivePath(path)]?.uncompressedSize
     }
 
     /// Extracts one file into `directory` under its own name and returns its URL. The file gets the
     /// archive's quarantine attribute and never the executable bit, so extracting does not
     /// bypass Gatekeeper.
     func extractFile(at path: String, into directory: URL, isReadOnly: Bool) throws -> URL {
-        guard let record = recordsByPath[path], childPaths[path] == nil, !record.isSymbolicLink else {
+        guard let record = recordsByPath[ArchivePath(path)], childPaths[ArchivePath(path)] == nil, !record.isSymbolicLink else {
             throw ZipArchiveError.damaged
         }
         guard !record.isEncrypted else { throw ZipArchiveError.encrypted }

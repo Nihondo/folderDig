@@ -43,9 +43,13 @@ enum ArchiveFileExtractor {
     /// Extracts `file` while the popup is open. `completion` gets `nil` on failure, without an alert, and
     /// must pass the copy to `deletePreviewCopy(_:)` when it is no longer shown.
     static func extractForPreview(_ file: ArchiveFile, completion: @escaping @MainActor @Sendable (URL?) -> Void) {
+        runningCount += 1
         Task.detached(priority: .userInitiated) {
             let url = try? extractCopy(of: file, isReadOnly: true)
-            MainRunLoop.perform { completion(url) }
+            MainRunLoop.perform {
+                runningCount -= 1
+                completion(url)
+            }
         }
     }
 

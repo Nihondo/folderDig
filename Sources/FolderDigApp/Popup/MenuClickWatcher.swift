@@ -85,8 +85,10 @@ final class MenuClickWatcher {
             }
             return false
         case .rightMouseDown:
+            forgetMissedRelease(.rightMouseUp)
             return beginSwallowingIfAccepted(until: .rightMouseUp)
         case .leftMouseDown:
+            forgetMissedRelease(.leftMouseUp)
             // macOS treats ⌃ + left click as a secondary click.
             guard flags.contains(.maskControl) else { return false }
             return beginSwallowingIfAccepted(until: .leftMouseUp)
@@ -117,6 +119,13 @@ final class MenuClickWatcher {
         isSwallowingSpace = flags.isDisjoint(with: [.maskControl, .maskAlternate, .maskShift, .maskCommand])
             && onSpace()
         return isSwallowingSpace
+    }
+
+    /// A new press of the button whose release is awaited: the release came while the tap was disabled.
+    private func forgetMissedRelease(_ release: CGEventType) {
+        if swallowedRelease == release {
+            swallowedRelease = nil
+        }
     }
 
     private func beginSwallowingIfAccepted(until release: CGEventType) -> Bool {

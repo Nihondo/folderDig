@@ -21,8 +21,9 @@ final class PreviewPanelController {
     private var request: QLThumbnailGenerator.Request?
     /// Identifies the latest preview; results for an earlier one are dropped.
     private var generation = 0
-    /// Copies of files inside archives, kept until the popup closes.
-    private var extractedCopies: [String: URL] = [:]
+    /// The latest copy of a file inside an archive. Only one is kept, so that looking through a large
+    /// archive does not fill the disk.
+    private var extractedCopy: (key: [UInt8], url: URL)?
     private var panel: PreviewPanel?
     private var player: PreviewMediaPlayer?
 
@@ -78,8 +79,7 @@ final class PreviewPanelController {
         subject = nil
         rootMenu = nil
         isFollowing = false
-        extractedCopies.values.forEach(ArchiveFileExtractor.deletePreviewCopy)
-        extractedCopies.removeAll()
+        keepCopy(nil)
     }
 
     // MARK: Loading
@@ -110,15 +110,15 @@ final class PreviewPanelController {
 
     private func load(_ subject: Subject) {
         switch subject {
-        case .item(let url):
+        case .item(let url, _):
             if url.isCloudPlaceholder {
                 showIcon(of: subject)
             } else {
                 loadThumbnail(of: url, for: subject)
             }
         case .archiveFile(let file):
-            if let copy = extractedCopies[subject.previewKey] {
-                loadThumbnail(of: copy, for: subject)
+            if let extractedCopy, extractedCopy.key == subject.previewKey {
+                loadThumbnail(of: extractedCopy.url, for: subject)
             } else if let size = file.archive.fileSize(at: file.path), size <= Self.maxExtractedSize {
                 extract(file, for: subject)
             } else {
@@ -138,9 +138,17 @@ final class PreviewPanelController {
                 self.showIcon(of: subject)
                 return
             }
-            self.extractedCopies[subject.previewKey] = copy
+            self.keepCopy((subject.previewKey, copy))
             self.loadThumbnail(of: copy, for: subject)
         }
+    }
+
+    /// Replaces the kept copy and deletes the previous one, which is no longer shown or played.
+    private func keepCopy(_ copy: (key: [UInt8], url: URL)?) {
+        if let extractedCopy {
+            ArchiveFileExtractor.deletePreviewCopy(extractedCopy.url)
+        }
+        extractedCopy = copy
     }
 
     private func loadThumbnail(of url: URL, for subject: Subject) {
@@ -244,23 +252,25 @@ final class PreviewPanelController {
 }
 
 private extension ItemContextMenu.Subject {
-    var previewKey: String {
+    /// Bytes, because an archive can hold names that differ only in their Unicode normalization, which
+    /// equal strings would not tell apart.
+    var previewKey: [UInt8] {
         switch self {
-        case .item(let url): url.path
-        case .archiveFile(let file): file.archive.url.path + "\0" + file.path
+        case .item(let url, _): Array(url.path.utf8)
+        case .archiveFile(let file): Array((file.archive.url.path + "\0" + file.path).utf8)
         }
     }
 
     var name: String {
         switch self {
-        case .item(let url): FileManager.default.displayName(atPath: url.path)
+        case .item(let url, _): FileManager.default.displayName(atPath: url.path)
         case .archiveFile(let file): file.name
         }
     }
 
     private var type: UTType? {
         switch self {
-        case .item(let url): UTType(filenameExtension: url.pathExtension)
+        case .item(let url, _): UTType(filenameExtension: url.pathExtension)
         case .archiveFile(let file): file.typeIdentifier.flatMap(UTType.init)
         }
     }
@@ -280,7 +290,7 @@ private extension ItemContextMenu.Subject {
 
     @MainActor var icon: NSImage {
         switch self {
-        case .item(let url): NSWorkspace.shared.icon(forFile: url.path)
+        case .item(let url, _): NSWorkspace.shared.icon(forFile: url.path)
         case .archiveFile: NSWorkspace.shared.icon(for: type ?? .data)
         }
     }

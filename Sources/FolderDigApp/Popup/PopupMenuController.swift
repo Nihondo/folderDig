@@ -29,6 +29,13 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         case archiveFolder(ZipArchive, path: String)
     }
 
+    /// What the item of a Finder alias to a folder or ZIP archive stands for. Opening uses the target;
+    /// everything else, such as Move to Trash, applies to the alias.
+    private struct Alias {
+        let url: URL
+        let target: URL
+    }
+
     private let scanner: DirectoryScanner
     private var containerByMenu: [ObjectIdentifier: Container] = [:]
     private var populatedMenus: Set<ObjectIdentifier> = []
@@ -103,7 +110,8 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
-        if let attached = commandsAttachment?.item, let item, attached.menu === menu, item !== attached {
+        if let attached = commandsAttachment?.item, let item, item !== attached, isFolderMenu(menu),
+           !Self.item(item, leadsTo: attached.menu) {
             scheduleCommandsRestore()
         }
         if let item {
@@ -125,11 +133,11 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     /// The file an item of a folder menu stands for. Items with a submenu have none, because the
     /// submenu (or the item's command menu) opens where the preview would be.
     private func previewSubject(of item: NSMenuItem) -> ItemContextMenu.Subject? {
-        guard item.submenu == nil, let menu = item.menu, containerByMenu[ObjectIdentifier(menu)] != nil,
+        guard item.submenu == nil, let menu = item.menu, isFolderMenu(menu),
               let subject = commandSubject(of: item)
         else { return nil }
         // `Open "<name>"` and `N more items…` stand for the folder itself.
-        if case .item(let url) = subject, FolderLinkResolver.isContainer(url) { return nil }
+        if case .item(let url, _) = subject, FolderLinkResolver.isContainer(url) { return nil }
         return subject
     }
 
@@ -152,9 +160,9 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     /// have no `representedObject`, so clicking one does nothing.
     private func handleRelease(flags: CGEventFlags) {
         guard let item = highlightedItem, item.submenu != nil else { return }
-        if let url = item.representedObject as? URL {
+        if case .item(let url, let target) = commandSubject(of: item) {
             let reveals = flags.contains(.maskAlternate)
-            clickAction = { reveals ? EntryOpener.reveal(url) : EntryOpener.open(url) }
+            clickAction = { reveals ? EntryOpener.reveal(url) : EntryOpener.open(target) }
         } else if let file = item.representedObject as? ArchiveFile {
             clickAction = { Self.open(file) }
         } else {
@@ -168,7 +176,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     /// submenu and swallow the click.
     private func handleSecondaryPress() -> Bool {
         guard let item = highlightedItem, let subject = commandSubject(of: item),
-              let menu = item.menu, containerByMenu[ObjectIdentifier(menu)] != nil
+              let menu = item.menu, isFolderMenu(menu)
         else { return false }
         if commandsAttachment?.item === item {
             return true
@@ -192,17 +200,38 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         return true
     }
 
+    /// `N more items…` has none: its title does not say that it stands for the whole folder, so
+    /// commands such as Move to Trash would be dangerous there.
     private func commandSubject(of item: NSMenuItem) -> ItemContextMenu.Subject? {
-        if let url = item.representedObject as? URL { return .item(url) }
+        guard item.action != #selector(openRemainingItems(_:)) else { return nil }
+        if let alias = item.representedObject as? Alias { return .item(alias.url, target: alias.target) }
+        if let url = item.representedObject as? URL { return .item(url, target: url) }
         return (item.representedObject as? ArchiveFile).map { .archiveFile($0) }
     }
 
-    /// Restores after the highlight has moved on, so the item's own submenu does not reopen.
+    private func isFolderMenu(_ menu: NSMenu) -> Bool {
+        containerByMenu[ObjectIdentifier(menu)] != nil
+    }
+
+    /// `true` if `menu` is a submenu of `item`, at any depth.
+    private static func item(_ item: NSMenuItem, leadsTo menu: NSMenu?) -> Bool {
+        var current = menu
+        while let menu = current {
+            if item.submenu === menu { return true }
+            current = menu.supermenu
+        }
+        return false
+    }
+
+    /// Restores after the highlight has moved on, so the item's own submenu does not reopen. This goes
+    /// by `highlightedItem`, because a closed submenu still names its old `NSMenu.highlightedItem`.
     private func scheduleCommandsRestore() {
         RunLoop.main.perform(inModes: [.common]) { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, let attached = self.commandsAttachment?.item,
-                      attached.menu?.highlightedItem !== attached
+                      self.highlightedItem !== attached,
+                      // The pointer may have gone on into the command menu.
+                      self.highlightedItem?.menu.map(self.isFolderMenu) ?? true
                 else { return }
                 self.restoreCommandsSubmenu()
             }
@@ -280,7 +309,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
                 item.setAlwaysVisibleImage(
                     showsIcons ? NSWorkspace.shared.icon(forFile: entry.path).resized(to: Self.iconSize) : nil
                 )
-                item.representedObject = target
+                item.representedObject = Alias(url: url, target: target)
                 item.submenu = makeMenu(for: container(at: target))
                 menu.addItem(item)
             } else {
@@ -295,7 +324,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             menu.addItem(actionItem(
                 title: String(localized: "\(entries.count - limit) more items…"),
                 url: folder,
-                action: #selector(openItem(_:))
+                action: #selector(openRemainingItems(_:))
             ))
         }
     }
@@ -390,7 +419,8 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     /// Per-file icons for bundles (apps keep their own icon); cached per-type icons otherwise.
     private func icon(for entry: DirectoryEntry) -> NSImage {
         let type = entry.typeIdentifier.flatMap(UTType.init) ?? (entry.isFolder ? .folder : .data)
-        if type.conforms(to: .package) || type.conforms(to: .application) {
+        // The path of an entry in a ZIP archive is relative to the archive, not a file on disk.
+        if entry.path.hasPrefix("/"), type.conforms(to: .package) || type.conforms(to: .application) {
             return NSWorkspace.shared.icon(forFile: entry.path).resized(to: Self.iconSize)
         }
         if let cached = iconsByType[type.identifier] {
@@ -406,6 +436,10 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     @objc private func openItem(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
         EntryOpener.open(url)
+    }
+
+    @objc private func openRemainingItems(_ sender: NSMenuItem) {
+        openItem(sender)
     }
 
     @objc private func openArchiveFile(_ sender: NSMenuItem) {

@@ -60,6 +60,40 @@ final class ZipArchiveTests: XCTestCase {
         XCTAssertEqual(names(archive, "").first, "a.txt")
     }
 
+    func testSortsFoldersByTheirRecordedDate() throws {
+        func item(_ name: String, year: UInt32) -> Item {
+            var item = Item(name)
+            item.dosDateTime = (year - 1980) << 25 | 1 << 21 | 1 << 16
+            return item
+        }
+        let archive = try open([item("A/", year: 2001), item("Z/", year: 2026), item("derived/a.txt", year: 2030)])
+
+        XCTAssertEqual(
+            archive.listEntries(of: "", options: ScanOptions(sortOrder: .dateModified)).map(\.name),
+            ["Z", "A", "derived"]
+        )
+    }
+
+    func testNamesThatDifferOnlyInNormalizationStaySeparate() throws {
+        let composed = "caf\u{E9}", decomposed = "cafe\u{301}"
+        let archive = try open([
+            Item("\(composed).txt", contents: "one"), Item("\(decomposed).txt", contents: "three"),
+            Item("\(composed)/a.txt"), Item("\(decomposed)/b.txt"),
+        ])
+
+        XCTAssertEqual(names(archive, "").count, 4)
+        XCTAssertEqual(try contents(of: "\(composed).txt", in: archive), "one")
+        XCTAssertEqual(try contents(of: "\(decomposed).txt", in: archive), "three")
+        XCTAssertEqual(names(archive, composed), ["a.txt"])
+        XCTAssertEqual(names(archive, decomposed), ["b.txt"])
+    }
+
+    func testDotBeforeCombiningMarkIsHidden() throws {
+        let archive = try open([Item(".\u{301}hidden.txt"), Item("a.txt")])
+        XCTAssertEqual(names(archive, ""), ["a.txt"])
+        XCTAssertEqual(archive.listEntries(of: "", options: ScanOptions(showsHiddenFiles: true)).count, 2)
+    }
+
     func testMacMetadataFolderIsHidden() throws {
         let archive = try open([Item("a.txt"), Item("__MACOSX/._a.txt")])
         XCTAssertEqual(names(archive, ""), ["a.txt"])

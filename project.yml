@@ -86,6 +86,8 @@ targets:
       - path: FolderDigTests
       - path: Sources/FolderDigCore
       - path: Sources/FolderDigShared
+      - path: Sources/FolderDigApp/Opening/FolderLinkResolver.swift
+      - path: Sources/FolderDigApp/ModifierClick/FinderSidebarLocations.swift
     settings:
       base:
         PRODUCT_NAME: FolderDigTests
