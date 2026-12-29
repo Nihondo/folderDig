@@ -29,8 +29,7 @@ enum ArchiveFileExtractor {
             defer { runningCount -= 1 }
             do {
                 let url = try await Task.detached(priority: .userInitiated) {
-                    let folder = try TemporaryExtractions.makeFolder()
-                    return try file.archive.extractFile(at: file.path, into: folder, isReadOnly: isReadOnly)
+                    try extractCopy(of: file, isReadOnly: isReadOnly)
                 }.value
                 action(url)
             } catch {
@@ -39,6 +38,25 @@ enum ArchiveFileExtractor {
                 showFailure(of: file, error: error)
             }
         }
+    }
+
+    /// Extracts `file` while the popup is open. `completion` gets `nil` on failure, without an alert, and
+    /// must pass the copy to `deletePreviewCopy(_:)` when it is no longer shown.
+    static func extractForPreview(_ file: ArchiveFile, completion: @escaping @MainActor @Sendable (URL?) -> Void) {
+        Task.detached(priority: .userInitiated) {
+            let url = try? extractCopy(of: file, isReadOnly: true)
+            MainRunLoop.perform { completion(url) }
+        }
+    }
+
+    static func deletePreviewCopy(_ url: URL) {
+        // Each copy has a folder of its own.
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+    }
+
+    private nonisolated static func extractCopy(of file: ArchiveFile, isReadOnly: Bool) throws -> URL {
+        let folder = try TemporaryExtractions.makeFolder()
+        return try file.archive.extractFile(at: file.path, into: folder, isReadOnly: isReadOnly)
     }
 
     private static func showFailure(of file: ArchiveFile, error: any Error) {

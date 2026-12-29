@@ -22,6 +22,15 @@ enum EntryOpener {
         }
     }
 
+    /// Opens a Terminal window whose working directory is the folder.
+    static func openInTerminal(_ folder: URL) {
+        guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else {
+            AppLog.lifecycle.error("Terminal was not found")
+            return
+        }
+        open(folder, withApplicationAt: terminal)
+    }
+
     /// Selects the item in a Finder window.
     static func reveal(_ url: URL) {
         NSWorkspace.shared.activateFileViewerSelecting([url])

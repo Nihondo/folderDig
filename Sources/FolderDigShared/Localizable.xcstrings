@@ -227,6 +227,26 @@
         }
       }
     },
+    "Date Modified" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更日"
+          }
+        }
+      }
+    },
+    "Date Added" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加日"
+          }
+        }
+      }
+    },
     "Download and install updates automatically" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -428,6 +448,16 @@
         }
       }
     },
+    "Name" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        }
+      }
+    },
     "Needs approval in Login Items" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -525,6 +555,16 @@
         }
       }
     },
+    "Open in Terminal" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルで開く"
+          }
+        }
+      }
+    },
     "Open “%@”" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -598,6 +638,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ポップアップメニュー"
+          }
+        }
+      }
+    },
+    "Press Space on a file in the popup to show or hide its preview. When this is on, images are also previewed when the pointer rests on them." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポップアップでファイルを指してスペースキーを押すと、プレビューを表示します。もう一度押すと消えます。オンにすると、画像はポインタを合わせるだけでも表示します。"
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー"
+          }
+        }
+      }
+    },
+    "Preview images automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を自動的にプレビュー"
           }
         }
       }
@@ -761,6 +831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finder から、フォルダの中身をそのままメニューで表示します。"
+          }
+        }
+      }
+    },
+    "Sort by" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
           }
         }
       }

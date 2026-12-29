@@ -25,6 +25,20 @@ struct ZipRecord: Sendable, Equatable {
     var uncompressedSize: UInt64
     /// Position of the local header in the file.
     var headerOffset: UInt64
+    /// MS-DOS date (high 16 bits) and time (low 16 bits), in the local time of the archive's maker.
+    var dosDateTime: UInt32
+
+    /// `dosDateTime` read as this Mac's local time, or `nil` if it is not a valid date.
+    var modificationDate: Date? {
+        let date = Int(dosDateTime >> 16)
+        let time = Int(dosDateTime & 0xFFFF)
+        let components = DateComponents(
+            calendar: Calendar(identifier: .gregorian),
+            year: 1980 + (date >> 9), month: (date >> 5) & 0xF, day: date & 0x1F,
+            hour: time >> 11, minute: (time >> 5) & 0x3F, second: (time & 0x1F) * 2
+        )
+        return components.isValidDate ? components.date : nil
+    }
 }
 
 enum ZipDirectoryParser {
@@ -144,7 +158,8 @@ enum ZipDirectoryParser {
                     checksum: bytes.uint32(position + 16),
                     compressedSize: UInt64(bytes.uint32(position + 20)),
                     uncompressedSize: UInt64(bytes.uint32(position + 24)),
-                    headerOffset: UInt64(bytes.uint32(position + 42))
+                    headerOffset: UInt64(bytes.uint32(position + 42)),
+                    dosDateTime: bytes.uint32(position + 12)
                 )
             )
             applyExtraFields(bytes[extraStart..<commentStart], to: &raw)

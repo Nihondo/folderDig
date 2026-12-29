@@ -1,8 +1,8 @@
 // MARK: - ItemContextMenu.swift
 // Finder-like command menu for one file or folder. PopupMenuController attaches it as the
 // submenu of a right-clicked popup item. Finder's own context menu cannot be shown from another
-// app, so this offers the common commands: Open, Open With, Show in Finder, Get Info, Quick Look,
-// Copy, Copy Path, Share and Move to Trash. A file inside a ZIP archive offers the commands that
+// app, so this offers the common commands: Open, Open With, Show in Finder, Open in Terminal
+// (folders only), Get Info, Quick Look, Copy, Copy Path, Share and Move to Trash. A file inside a ZIP archive offers the commands that
 // work on an extracted copy: Open, Open With, Quick Look and Copy. The menu items target this object, so keep it alive
 // while the menu can be used.
 
@@ -50,6 +50,9 @@ final class ItemContextMenu: NSObject {
         menu.addItem(openWithItem())
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Show in Finder"), #selector(showInFinder(_:))))
+        if FolderLinkResolver.isFolder(url.path) {
+            menu.addItem(item(String(localized: "Open in Terminal"), #selector(openInTerminal(_:))))
+        }
         menu.addItem(item(String(localized: "Get Info"), #selector(getInfo(_:))))
         menu.addItem(item(String(localized: "Quick Look"), #selector(quickLook(_:))))
         menu.addItem(.separator())
@@ -150,6 +153,11 @@ final class ItemContextMenu: NSObject {
     @objc private func showInFinder(_ sender: NSMenuItem) {
         guard let itemURL else { return }
         EntryOpener.reveal(itemURL)
+    }
+
+    @objc private func openInTerminal(_ sender: NSMenuItem) {
+        guard let itemURL else { return }
+        EntryOpener.openInTerminal(itemURL)
     }
 
     @objc private func getInfo(_ sender: NSMenuItem) {

@@ -9,7 +9,7 @@ import ApplicationServices
 
 @MainActor
 enum FinderItemLocator {
-    static let finderBundleIdentifier = "com.apple.finder"
+    private static let finderBundleIdentifier = "com.apple.finder"
     /// Upper bound for each AX request; the caller runs inside an event tap callback.
     private static let messagingTimeout: Float = 0.2
     private static let maxAncestorLevels = 12
@@ -38,6 +38,15 @@ enum FinderItemLocator {
         else { return nil }
 
         return resolveFolder(from: hit)
+    }
+
+    /// Finder's process if the window under `point` (global, top-left origin) belongs to Finder; the
+    /// desktop does too. Finder need not be the active app.
+    static func finderProcess(at point: CGPoint) -> pid_t? {
+        guard let pid = WindowOwner.process(at: point),
+              NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == finderBundleIdentifier
+        else { return nil }
+        return pid
     }
 
     private static func resolveFolder(from hit: AXUIElement) -> URL? {

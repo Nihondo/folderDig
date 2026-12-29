@@ -9,6 +9,10 @@
 // Clicking a folder item itself opens the folder (Option: shows it in Finder). AppKit sends no
 // action for items with submenus, so MenuClickWatcher reports the click and the highlighted
 // item decides what was clicked.
+// When a long press opened the popup, the button is still held: the menu gets no events for it,
+// because the press belongs to Finder. `pointerDragged(to:)` feeds it pointer movements, and
+// releasing chooses the item under the pointer.
+// Space shows a preview of the highlighted file beside the menu (PreviewPanelController).
 // Right-clicking (or ⌃-clicking) an item shows its commands (ItemContextMenu) as a submenu of
 // that item, so the popup stays open. AppKit cannot track a second menu while one is open, but
 // it does open a submenu that is attached to the highlighted item during tracking.
@@ -37,12 +41,19 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     private var clickAction: (() -> Void)?
     /// The item whose submenu is temporarily its command menu, with what to restore.
     private var commandsAttachment: (item: NSMenuItem, originalSubmenu: NSMenu?, commands: ItemContextMenu)?
+    /// Pending until the pointer, with the button still held after a long press, has moved away from
+    /// where the popup opened.
+    private var heldPress = LongPressTracker(tolerance: heldPressTolerance)
+    private let preview = PreviewPanelController()
     private lazy var clickWatcher = MenuClickWatcher(
         onRelease: { [weak self] flags in self?.handleRelease(flags: flags) },
-        onSecondaryPress: { [weak self] in self?.handleSecondaryPress() ?? false }
+        onSecondaryPress: { [weak self] in self?.handleSecondaryPress() ?? false },
+        onSpace: { [weak self] in self?.preview.toggle() ?? false }
     )
 
     private static let iconSize = NSSize(width: 16, height: 16)
+    /// Releasing within this distance leaves the menu open instead of choosing its first item.
+    private static let heldPressTolerance: CGFloat = 8
 
     init(scanner: DirectoryScanner) {
         self.scanner = scanner
@@ -59,11 +70,16 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             highlightedItem = nil
             clickAction = nil
             commandsAttachment = nil
+            heldPress.cancel()
+            preview.close()
             isShowing = false
         }
 
         let menu = makeMenu(for: container(at: folder))
         rootMenu = menu
+        if let location = CGEvent(source: nil)?.location {
+            heldPress.begin(at: location)
+        }
         NSApp.activate()
         AppLog.popup.debug("Popup for \(folder.path, privacy: .private)")
         clickWatcher.start()
@@ -97,6 +113,36 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             // for itself; that must not clear its parent item.
             highlightedItem = nil
         }
+        updatePreview()
+    }
+
+    // MARK: Preview
+
+    private func updatePreview() {
+        preview.highlight(highlightedItem.flatMap(previewSubject(of:)), in: rootMenu)
+    }
+
+    /// The file an item of a folder menu stands for. Items with a submenu have none, because the
+    /// submenu (or the item's command menu) opens where the preview would be.
+    private func previewSubject(of item: NSMenuItem) -> ItemContextMenu.Subject? {
+        guard item.submenu == nil, let menu = item.menu, containerByMenu[ObjectIdentifier(menu)] != nil,
+              let subject = commandSubject(of: item)
+        else { return nil }
+        // `Open "<name>"` and `N more items…` stand for the folder itself.
+        if case .item(let url) = subject, FolderLinkResolver.isContainer(url) { return nil }
+        return subject
+    }
+
+    // MARK: Long press held while browsing
+
+    /// The pointer moved while the button that opened the popup is held. Menu tracking gets no events
+    /// for that press, so post a mouse-moved event. It must go through the window server: with a real
+    /// mouse, an event sent to this app only was ignored. The menu notices the release by itself: it
+    /// runs the item under the pointer, or closes when there is none. Small movements are held back,
+    /// so that releasing where the popup opened leaves it open instead of choosing its first item.
+    func pointerDragged(to location: CGPoint) {
+        guard isShowing, !heldPress.move(to: location) else { return }
+        Self.postMouseMoved(to: location)
     }
 
     // MARK: Clicks on items with a submenu
@@ -136,6 +182,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         commandMenu.delegate = self
         commandsAttachment = (item, item.submenu, commands)
         item.submenu = commandMenu
+        updatePreview()
         AppLog.popup.debug("Commands for \(item.title, privacy: .private)")
         // A replaced submenu opens at once; a new one on a file item opens on the next mouse
         // movement, so post one at the pointer's current location.
@@ -166,10 +213,16 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         guard let attachment = commandsAttachment else { return }
         commandsAttachment = nil
         attachment.item.submenu = attachment.originalSubmenu
+        updatePreview()
     }
 
     nonisolated private static func postMouseMovedInPlace() {
         guard let location = CGEvent(source: nil)?.location else { return }
+        postMouseMoved(to: location)
+    }
+
+    /// `location`: global, top-left origin.
+    nonisolated private static func postMouseMoved(to location: CGPoint) {
         CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: location, mouseButton: .left)?
             .post(tap: .cghidEventTap)
     }

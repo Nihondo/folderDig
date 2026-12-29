@@ -21,6 +21,14 @@ final class LongPressTrackerTests: XCTestCase {
         XCTAssertFalse(tracker.move(to: CGPoint(x: 100, y: 100)), "A cancelled press does not resume")
     }
 
+    func testToleranceCanBeWidened() {
+        var tracker = LongPressTracker(tolerance: 8)
+        tracker.begin(at: .zero)
+
+        XCTAssertTrue(tracker.move(to: CGPoint(x: 7, y: 0)))
+        XCTAssertFalse(tracker.move(to: CGPoint(x: 9, y: 0)))
+    }
+
     func testCancelEndsThePress() {
         var tracker = LongPressTracker()
         tracker.begin(at: .zero)

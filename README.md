@@ -45,10 +45,12 @@ They do **not** affect other files, apps, non-folder sidebar items (Recents, Air
 1. In the **Opening** pane of the settings window, turn on **Open with a long press** (default: off).
 2. In Finder, press and hold the left mouse button on a folder, ZIP archive, window background, desktop, or sidebar folder.
 3. Keep the pointer still for the **Hold time** (0.3–1.5 s, default: 0.5 s) and the popup menu opens.
+4. Release the button right away to browse the menu as usual. Or keep it held, move to the item you want, and release to open it; releasing outside the menu closes it.
 
 Tips:
 - Releasing sooner or moving the pointer clicks or drags as usual. If you pause briefly before dragging and the popup opens unintentionally, increase **Hold time** in the **Opening** pane.
 - Holding a modifier key while pressing (for example, ⌘ to select multiple items) does not trigger a long press.
+- It also works on Finder windows and the desktop while you are using another app.
 - Requires **Accessibility** permission.
 
 ### 2. Modifier-right-click
@@ -84,9 +86,19 @@ You can also open the popup from Finder's standard context menu without using lo
 | Choose **Open "name"** at the top of a folder menu | Opens that folder in Finder. You can hide this item in the **Popup Menu** pane. |
 | Hold **Option (⌥)** | Switches **Open** to **Show "name" in Finder**. Option-clicking a folder item also reveals it in Finder. |
 | Click **N more items…** | Shown when a folder exceeds the item limit (default: 500). Opens the folder in Finder. |
+| Press **Space** on a file | Shows a preview of the file beside the menu. See [Previewing files](#previewing-files). |
 
 - Empty folders show **No Items**; folders without read permission show **Cannot Read Folder**.
 - In iCloud Drive and cloud storage folders (Dropbox, OneDrive, Google Drive, etc.), the first listing of a folder may take a few seconds.
+
+### Previewing files
+
+Point at a file in the popup and press **Space** to show a preview beside the menu. The menu stays open, and the preview changes as you point at other files. Press **Space** again to hide it.
+
+- To preview images just by pointing at them, turn on **Preview images automatically** in the **Popup Menu** pane.
+- The preview is a still picture of the file. To scroll or turn pages, right-click the file and choose **Quick Look**.
+- Folders and ZIP archives have no preview, because their contents open as a submenu. Files that are not downloaded from cloud storage, and files over 100 MB inside a ZIP archive, show only their icon.
+- Requires **Accessibility** permission.
 
 ### ZIP archives
 
@@ -104,6 +116,7 @@ Right-click (or **⌃-click**) any file or folder inside the popup menu to open 
 - **Open** — Opens the item with its default app.
 - **Open With ▸** — Opens the item with another app (the default app appears first).
 - **Show in Finder** — Reveals and selects the item in Finder.
+- **Open in Terminal** — Opens a Terminal window at the folder (folders only).
 - **Get Info** — Opens Finder's Get Info window. The first time you use this, macOS asks whether folderDig may control Finder; allow it so Finder can open the window.
 - **Quick Look** — Previews the item in Quick Look.
 - **Copy** — Copies the item so you can paste it in Finder.
@@ -131,6 +144,8 @@ Open `folderDig.app` from the Applications folder to show the settings window, t
 | | Show “Open” item for each folder | Starts each folder menu with **Open "name"** (default: on). When off, click a folder item directly to open it; the folder the popup was opened for can no longer be opened from the popup. |
 | | Show hidden files | Includes hidden files and folders such as dotfiles (default: off). |
 | | Show folders first | Lists folders before files (default: on). |
+| | Sort by | Orders items by **Name** (default), **Date Modified** or **Date Added**. Dates sort from newest to oldest. Files in ZIP archives use their modification date for both. |
+| | Preview images automatically | Previews an image when the pointer rests on it, without pressing Space (default: off). |
 | **Updates** | Check for Updates… | Checks for a new version immediately. Also displays the current version and last check date. |
 | | Check for updates automatically | Checks once a day (default: on). |
 | | Download and install updates automatically | Downloads updates in the background and installs them when folderDig quits, such as on log out (default: off). |

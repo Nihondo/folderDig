@@ -24,7 +24,7 @@ final class ZipArchive: Sendable {
     private static let pathOverhead = 64
 
     init(url: URL) throws {
-        guard !Self.isPlaceholder(url) else { throw ZipArchiveError.notDownloaded }
+        guard !url.isCloudPlaceholder else { throw ZipArchiveError.notDownloaded }
         let file = try FileHandle(forReadingFrom: url)
         defer { try? file.close() }
 
@@ -72,13 +72,17 @@ final class ZipArchive: Sendable {
                 type = typesByExtension[fileExtension] ?? UTType(filenameExtension: fileExtension)?.identifier
                 typesByExtension[fileExtension] = type
             }
+            // An archive does not record when an item was added, so that order uses this date too.
+            let date = options.sortOrder == .name ? nil : recordsByPath[path]?.modificationDate
             return DirectoryEntry(
                 name: name,
                 path: path,
                 isFolder: isFolder,
                 // macOS stores extended attributes of the archived files in "__MACOSX".
                 isHidden: name.hasPrefix(".") || path == "__MACOSX",
-                typeIdentifier: type
+                typeIdentifier: type,
+                modificationDate: date,
+                addedDate: date
             )
         }
         return DirectoryScanner.arrange(entries, options: options)
@@ -94,13 +98,12 @@ final class ZipArchive: Sendable {
         path.utf8.lastIndex(of: UInt8(ascii: "/")).map { String(path[path.utf8.index(after: $0)...]) } ?? path
     }
 
-    /// `true` for a cloud file whose contents are not on this Mac.
-    private static func isPlaceholder(_ url: URL) -> Bool {
-        var info = stat()
-        return stat(url.path, &info) == 0 && info.st_flags & UInt32(SF_DATALESS) != 0
-    }
-
     // MARK: Extraction
+
+    /// The size a file has once it is extracted, as the archive declares it.
+    func fileSize(at path: String) -> UInt64? {
+        recordsByPath[path]?.uncompressedSize
+    }
 
     /// Extracts one file into `directory` under its own name and returns its URL. The file gets the
     /// archive's quarantine attribute and never the executable bit, so extracting does not

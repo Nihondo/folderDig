@@ -13,13 +13,28 @@ public struct DirectoryEntry: Sendable, Equatable {
     public var isFolder: Bool
     public var isHidden: Bool
     public var typeIdentifier: String?
+    /// Not filled by the cache: changing a file's contents does not change its folder's
+    /// modification time, so a cached date could be out of date.
+    public var modificationDate: Date?
+    /// When the item was put into its folder.
+    public var addedDate: Date?
 
-    public init(name: String, path: String, isFolder: Bool, isHidden: Bool, typeIdentifier: String?) {
+    public init(
+        name: String,
+        path: String,
+        isFolder: Bool,
+        isHidden: Bool,
+        typeIdentifier: String?,
+        modificationDate: Date? = nil,
+        addedDate: Date? = nil
+    ) {
         self.name = name
         self.path = path
         self.isFolder = isFolder
         self.isHidden = isHidden
         self.typeIdentifier = typeIdentifier
+        self.modificationDate = modificationDate
+        self.addedDate = addedDate
     }
 }
 
@@ -110,6 +125,7 @@ public final class DirectoryListingCache: @unchecked Sendable {
 
     private static let resourceKeys: [URLResourceKey] = [
         .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .isHiddenKey, .localizedNameKey, .contentTypeKey,
+        .addedToDirectoryDateKey,
     ]
 
     /// Default loader: reads the directory with `FileManager`.
@@ -133,7 +149,8 @@ public final class DirectoryListingCache: @unchecked Sendable {
                 path: childURL.path,
                 isFolder: isFolder,
                 isHidden: values?.isHidden ?? fileName.hasPrefix("."),
-                typeIdentifier: values?.contentType?.identifier
+                typeIdentifier: values?.contentType?.identifier,
+                addedDate: values?.addedToDirectoryDate
             )
         }
     }

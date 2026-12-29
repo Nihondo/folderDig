@@ -40,6 +40,26 @@ final class ZipArchiveTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(archive.listEntries(of: "", options: ScanOptions()).first).isFolder)
     }
 
+    func testSortsByDateNewestFirst() throws {
+        func item(_ name: String, year: UInt32, month: UInt32 = 1, day: UInt32 = 1, time: UInt32 = 0) -> Item {
+            var item = Item(name)
+            item.dosDateTime = (year - 1980) << 25 | month << 21 | day << 16 | time
+            return item
+        }
+        let archive = try open([
+            item("a.txt", year: 2001), item("b.txt", year: 2026, time: 10 << 11), item("c.txt", year: 2026, time: 11 << 11),
+            item("invalid.txt", year: 2030, month: 13), item("feb30.txt", year: 2030, month: 2, day: 30), Item("zero.txt"),
+        ])
+
+        for order in [ListingSortOrder.dateModified, .dateAdded] {
+            XCTAssertEqual(
+                archive.listEntries(of: "", options: ScanOptions(sortOrder: order)).map(\.name),
+                ["c.txt", "b.txt", "a.txt", "feb30.txt", "invalid.txt", "zero.txt"]
+            )
+        }
+        XCTAssertEqual(names(archive, "").first, "a.txt")
+    }
+
     func testMacMetadataFolderIsHidden() throws {
         let archive = try open([Item("a.txt"), Item("__MACOSX/._a.txt")])
         XCTAssertEqual(names(archive, ""), ["a.txt"])
@@ -163,6 +183,8 @@ final class ZipArchiveTests: XCTestCase {
         var method: UInt16
         var checksum: UInt32
         var declaredSize: Int
+        /// MS-DOS date (high 16 bits) and time (low 16 bits).
+        var dosDateTime: UInt32 = 0
 
         init(rawName: [UInt8], contents: String = "", method: UInt16 = 0, checksum: UInt32? = nil, declaredSize: Int? = nil) {
             name = rawName
@@ -183,7 +205,7 @@ final class ZipArchiveTests: XCTestCase {
         var directory = Data()
         for item in items {
             let offset = files.count
-            let common = le16(0) + le16(item.method) + le32(0) + le32(item.checksum)
+            let common = le16(0) + le16(item.method) + le32(item.dosDateTime) + le32(item.checksum)
                 + le32(UInt32(item.contents.count)) + le32(UInt32(item.declaredSize))
                 + le16(UInt16(item.name.count)) + le16(0)
             files += le32(0x0403_4b50) + le16(20) + common + item.name + item.contents

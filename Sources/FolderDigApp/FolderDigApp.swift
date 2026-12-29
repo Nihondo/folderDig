@@ -95,9 +95,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Only the agent installs the event tap, so that a click is never handled twice.
     private func startModifierClickMonitor() {
-        let monitor = ModifierClickMonitor { [weak self] folder in
-            self?.popup.show(for: folder)
-        }
+        let monitor = ModifierClickMonitor(
+            onFolder: { [weak self] folder in
+                // The monitor calls this from a main-queue block. The menu runs until it is closed, and
+                // a block that has not returned holds up the main queue, so start from the run loop.
+                RunLoop.main.perform {
+                    MainActor.assumeIsolated {
+                        self?.popup.show(for: folder)
+                    }
+                }
+            },
+            onHeldDrag: { [weak self] location in
+                self?.popup.pointerDragged(to: location)
+            }
+        )
         monitor.start()
         modifierClickMonitor = monitor
     }

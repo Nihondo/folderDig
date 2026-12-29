@@ -5,9 +5,10 @@
 // secondary click. Other clicks pass through untouched. Requires Accessibility permission.
 //
 // Long press (optional): a plain left press is passed to Finder and timed. If the button is still
-// down and the pointer has not moved when the time is up, and the press is on a Finder folder,
-// Finder gets a synthetic release (so it ends its own click tracking) and the popup opens. Drags
-// until the release are swallowed, so Finder never starts a drag. The real release passes through:
+// down and the pointer has not moved when the time is up, and the press is on a Finder folder (Finder
+// need not be the active app), Finder gets a synthetic release (so it ends its own click tracking) and the popup opens. Drags
+// until the release are swallowed, so Finder never starts a drag, and their positions are reported
+// through `onHeldDrag`, so the popup can follow the pointer. The real release passes through:
 // the window server routes mouse events to the window that got the press until it sees the
 // release, and a swallowed release left Finder receiving drags once the pointer left the menu.
 
@@ -17,6 +18,9 @@ import ApplicationServices
 @MainActor
 final class ModifierClickMonitor {
     private let onFolder: @MainActor (URL) -> Void
+    /// Called with the pointer's position (global, top-left origin) while the button of a long press
+    /// that opened the popup is still held.
+    private let onHeldDrag: @MainActor (CGPoint) -> Void
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var retryTimer: Timer?
@@ -35,8 +39,12 @@ final class ModifierClickMonitor {
 
     private static let retryInterval: TimeInterval = 3
 
-    init(onFolder: @escaping @MainActor (URL) -> Void) {
+    init(
+        onFolder: @escaping @MainActor (URL) -> Void,
+        onHeldDrag: @escaping @MainActor (CGPoint) -> Void
+    ) {
         self.onFolder = onFolder
+        self.onHeldDrag = onHeldDrag
     }
 
     var isInstalled: Bool {
@@ -120,7 +128,11 @@ final class ModifierClickMonitor {
             return Unmanaged.passUnretained(event)
 
         case .leftMouseDragged:
-            if isSwallowingLeftClick || isSwallowingLongPressDrags { return nil }
+            if isSwallowingLeftClick { return nil }
+            if isSwallowingLongPressDrags {
+                onHeldDrag(event.location)
+                return nil
+            }
             if longPress.isPending, !longPress.move(to: event.location) {
                 cancelLongPress()
             }
@@ -168,15 +180,15 @@ final class ModifierClickMonitor {
         longPressTimer = nil
         guard let location = longPress.origin else { return }
         longPress.cancel()
-        // The press activated the app it landed in, so a frontmost check keeps the AX hit test
-        // out of every other app.
+        // Checking the window's owner first keeps the AX hit test out of every other app. Finder may
+        // be in the background: a press on an item of an inactive window does not activate it
+        // until the release.
         guard CGEventSource.buttonState(.combinedSessionState, button: .left),
-              let finder = NSWorkspace.shared.frontmostApplication,
-              finder.bundleIdentifier == FinderItemLocator.finderBundleIdentifier,
+              let finder = FinderItemLocator.finderProcess(at: location),
               let folder = FinderItemLocator.folder(at: location)
         else { return }
         isSwallowingLongPressDrags = true
-        endFinderClickTracking(pid: finder.processIdentifier, at: location)
+        endFinderClickTracking(pid: finder, at: location)
         onFolder(folder)
     }
 

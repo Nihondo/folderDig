@@ -90,9 +90,12 @@ struct SettingsView: View {
         .popupMaxItemsPerFolder
     @AppStorage(AppSettings.Key.showsHiddenFiles) private var showsHiddenFiles = AppSettings.Default.showsHiddenFiles
     @AppStorage(AppSettings.Key.foldersFirst) private var foldersFirst = AppSettings.Default.foldersFirst
+    @AppStorage(AppSettings.Key.sortOrder) private var sortOrder = AppSettings.Default.sortOrder
     @AppStorage(AppSettings.Key.showsIcons) private var showsIcons = AppSettings.Default.showsIcons
     @AppStorage(AppSettings.Key.showsOpenFolderItem) private var showsOpenFolderItem = AppSettings.Default
         .showsOpenFolderItem
+    @AppStorage(AppSettings.Key.showsImagePreviews) private var showsImagePreviews = AppSettings.Default
+        .showsImagePreviews
     @AppStorage(AppSettings.Key.modifierClickEnabled) private var isModifierClickEnabled = AppSettings.Default
         .modifierClickEnabled
     @AppStorage(AppSettings.Key.modifierClickKeys) private var modifierClickKeysRaw = AppSettings.Default
@@ -177,8 +180,21 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
         }
         Section("Listing") {
+            Picker("Sort by", selection: $sortOrder) {
+                Text("Name").tag(ListingSortOrder.name)
+                Text("Date Modified").tag(ListingSortOrder.dateModified)
+                Text("Date Added").tag(ListingSortOrder.dateAdded)
+            }
             Toggle("Show hidden files", isOn: $showsHiddenFiles)
             Toggle("Show folders first", isOn: $foldersFirst)
+        }
+        Section {
+            Toggle("Preview images automatically", isOn: $showsImagePreviews)
+        } header: {
+            Text("Preview")
+        } footer: {
+            Text("Press Space on a file in the popup to show or hide its preview. When this is on, images are also previewed when the pointer rests on them.")
+                .foregroundStyle(.secondary)
         }
     }
 
