@@ -32,7 +32,10 @@ final class PreviewMediaPlayer {
     }
 
     private nonisolated static func media(at url: URL) async -> Media? {
-        let asset = AVURLAsset(url: url)
+        // The file may come from anywhere: do not follow references to media data in other files.
+        let asset = AVURLAsset(url: url, options: [
+            AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue,
+        ])
         guard let (isPlayable, duration) = try? await asset.load(.isPlayable, .duration),
               isPlayable, duration.seconds.isFinite, duration.seconds > 0
         else { return nil }
