@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "“%@” could not be extracted." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -109,6 +110,7 @@
       }
     },
     "Cannot Read Archive" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -227,22 +229,22 @@
         }
       }
     },
-    "Date Modified" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "変更日"
-          }
-        }
-      }
-    },
     "Date Added" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "追加日"
+          }
+        }
+      }
+    },
+    "Date Modified" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更日"
           }
         }
       }
@@ -344,6 +346,7 @@
       }
     },
     "It is protected with a password. Open the archive itself to extract it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -365,6 +368,7 @@
       }
     },
     "Its compression method is not supported. Open the archive itself to extract it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -513,6 +517,7 @@
       }
     },
     "Not Downloaded" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -555,16 +560,6 @@
         }
       }
     },
-    "Open in Terminal" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ターミナルで開く"
-          }
-        }
-      }
-    },
     "Open “%@”" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -572,6 +567,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を開く"
+          }
+        }
+      }
+    },
+    "Open in Terminal" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルで開く"
           }
         }
       }
@@ -663,6 +669,7 @@
       }
     },
     "Preview images automatically" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -717,6 +724,7 @@
       }
     },
     "Select a folder or a ZIP archive." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -836,6 +844,7 @@
       }
     },
     "Sort by" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -857,6 +866,7 @@
       }
     },
     "The archive is damaged or has changed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
