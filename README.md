@@ -12,6 +12,8 @@ folderDig lets you browse a folder's contents as a popup menu right in Finder. P
 - **Works across Finder** — Open menus from folders, window backgrounds, the desktop, and folders or volumes in the Finder sidebar.
 - **Act on items directly** — Open files, reveal items in Finder with Option, or right-click any item in the popup for Open With, Quick Look, Get Info, Copy Path, Share, and Move to Trash.
 
+![Browsing folders and a ZIP archive in the popup menu, then right-clicking an item for more commands](./images/folderDig_menu.gif)
+
 ## Requirements
 
 - macOS 14 or later
