@@ -234,9 +234,10 @@ Verified on 2026-12-30 with 68 unit tests and a scratch harness that drove the r
 
 Verified on 2026-12-30 after the second review (docs/reviews, local only), with 72 unit tests and scratch harnesses: pasting through links to ExFAT and APFS disk images and onto a disk whose top level is not writable; the idle-quit logic of `AppDelegate` with stubs (a request that comes as the wait ends, settings closed while pasting); `MenuClickWatcher` after a lost release of the other button; ".." from `Some.app/Contents`.
 
+Verified manually by the user with a Developer ID build of `d2d9455` in /Applications (2026-12-30): asked about the date badges, Paste Here (also in Dropbox, iCloud Drive and on an external disk), Show Package Contents, and the button held, the Space preview and ".." as before, the user reported no problems.
+
 Not yet verified:
 - `MenuClickWatcher.forgetMissedRelease` with a real mouse: it asks for the hardware button state (`.hidSystemState`), which the harness replaced.
-- On screen: how the date badges look, Paste Here (also Dropbox, iCloud Drive and an external disk) and Show Package Contents.
 - Two real Services requests in a row in the interactive instance (`idleQuitTask`), and a sidebar tag with the name of a folder.
 - The `/Volumes` fix while the desktop lists a volume first (this order could not be reproduced).
 - Typing or arrow keys in the menu while the key tap is active.
