@@ -809,6 +809,86 @@
         }
       }
     },
+    "%@ copy" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のコピー"
+          }
+        }
+      }
+    },
+    "%@ copy %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のコピー %lld"
+          }
+        }
+      }
+    },
+    "%lld items could not be pasted." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 項目をペーストできませんでした。"
+          }
+        }
+      }
+    },
+    "A folder cannot be pasted into itself." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを、それ自身の中にペーストすることはできません。"
+          }
+        }
+      }
+    },
+    "Copy the files again. If this keeps happening, allow folderDig to paste from other apps in System Settings ▸ Privacy & Security." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルをもう一度コピーしてください。繰り返し起きる場合は、「システム設定 ▸ プライバシーとセキュリティ」で、folderDig がほかのアプリからペーストすることを許可してください。"
+          }
+        }
+      }
+    },
+    "Paste Here" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにペースト"
+          }
+        }
+      }
+    },
+    "The clipboard could not be read." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップボードを読み取れませんでした。"
+          }
+        }
+      }
+    },
+    "“%@” could not be pasted." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」をペーストできませんでした。"
+          }
+        }
+      }
+    },
     "Show folders first" : {
       "extractionState" : "stale",
       "localizations" : {

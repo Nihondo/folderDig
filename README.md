@@ -125,10 +125,11 @@ Right-click (or **⌃-click**) any file or folder inside the popup menu to open 
 - **Quick Look** — Previews the item in Quick Look.
 - **Copy** — Copies the item so you can paste it in Finder.
 - **Copy Path** — Copies the full file path as text.
+- **Paste Here** — Copies the files on the clipboard into that folder (folders only). Files are always copied, never moved, and nothing is replaced: if the name is taken, the copy is named "name copy". No progress is shown, and Finder's **Undo** does not undo it.
 - **Share ▸** — Opens macOS sharing options.
 - **Move to Trash** — Moves the item to the Trash immediately, just like Finder's Move to Trash.
 
-On a Finder alias to a folder or ZIP archive, **Open**, **Open With**, **Open in Terminal** and **Quick Look** use the original. All other actions, including **Move to Trash**, apply to the alias itself.
+On a Finder alias to a folder or ZIP archive, **Open**, **Open With**, **Open in Terminal**, **Quick Look** and **Paste Here** use the original. All other actions, including **Move to Trash**, apply to the alias itself.
 
 > Item actions inside the popup menu require **Accessibility** permission.
 

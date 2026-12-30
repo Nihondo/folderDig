@@ -155,13 +155,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Quits the interactive instance once nothing started from the popup needs it: a window
     /// such as Quick Look or a sharing service, or an Open With or Move to Trash request that is
-    /// still being sent, or a file being extracted from a ZIP archive. The settings window, if shown, quits the app when it closes instead.
+    /// still being sent, or a file being extracted from a ZIP archive or pasted. The settings window, if shown, quits the app when it closes instead.
     private func terminateWhenIdle() {
         idleQuitTask?.cancel()
         idleQuitTask = Task { @MainActor [weak self] in
             var delay = Self.idleQuitDelay
             while true {
-                let wasBusy = ArchiveFileExtractor.isExtracting
+                let wasBusy = Self.isWorkingOnFiles
                 do {
                     try await Task.sleep(for: delay)
                 } catch {
@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 guard let self else { return }
                 // Check everything again after each wait: work can start while a window is open.
-                if wasBusy || ArchiveFileExtractor.isExtracting || self.popup.isShowing {
+                if wasBusy || Self.isWorkingOnFiles || self.popup.isShowing {
                     delay = Self.idleQuitDelay
                 } else if NSApp.windows.contains(where: \.isVisible) {
                     delay = Self.idleQuitPollInterval
@@ -180,6 +180,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+    }
+
+    private static var isWorkingOnFiles: Bool {
+        ArchiveFileExtractor.isExtracting || FilePaster.isPasting
     }
 
     private static let idleQuitDelay: Duration = .seconds(1)

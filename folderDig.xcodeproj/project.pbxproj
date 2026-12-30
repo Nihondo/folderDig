@@ -22,6 +22,7 @@
 		267D0BAAB45CDC0B38D4EB2B /* PreviewPanelLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B35CB453FEF445AE741A84 /* PreviewPanelLayout.swift */; };
 		272EE3C88F7485EEC2F9C7E3 /* ScanOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8471A269BA784935EBB92403 /* ScanOptions.swift */; };
 		30190EA6DF1B301DF58ECEEE /* FolderLinkResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D229C1B6C623323C20FF06A /* FolderLinkResolver.swift */; };
+		31D31A4B5E7F2325F9EF1E81 /* FilePaster.swift in Sources */ = {isa = PBXBuildFile; fileRef = D397D95F6A233041353CB576 /* FilePaster.swift */; };
 		4CE29826D6127CA41C224170 /* NSMenuItem+VisibleImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FC9F7B571C1EF48100D51E /* NSMenuItem+VisibleImage.swift */; };
 		512A2698DE265999489DB25F /* FolderDigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F05E7BD6015ED55CB61B04 /* FolderDigApp.swift */; };
 		59981A0AF5FB820B2030680A /* ListingDateText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229835E28EBD115A8CABAF86 /* ListingDateText.swift */; };
@@ -30,8 +31,10 @@
 		625214043B3096B476189D86 /* ListingDateTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D10AD935844F39C90591097 /* ListingDateTextTests.swift */; };
 		6740718A91D5074A85F25F0E /* ServicesMenu.strings in Resources */ = {isa = PBXBuildFile; fileRef = 40408CDFD240BC5E16DA11A3 /* ServicesMenu.strings */; };
 		6D0486A861673067CE2B4FDA /* NSMenuItem+VisibleImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FC9F7B571C1EF48100D51E /* NSMenuItem+VisibleImage.swift */; };
+		6EA6B322CB760781F5EC0669 /* FileCopier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C833398B4D31687F081D37 /* FileCopier.swift */; };
 		72A2338B0A8E4E33E742EDF5 /* PreviewPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4412DBB04D8C0C2A5B9233B2 /* PreviewPanelController.swift */; };
 		72D553919EE08D9A6F4DFB78 /* ZipDirectoryParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC0BAA9CE63828D9937DA29 /* ZipDirectoryParser.swift */; };
+		7412B29E429D4A7F3F568C29 /* FileCopier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C833398B4D31687F081D37 /* FileCopier.swift */; };
 		78E57BC032FE16AE91A2A13B /* DirectoryScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F15ECD42AAB8254FDDF945C /* DirectoryScannerTests.swift */; };
 		7CAAEB859143D86209C13490 /* FolderLinkResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D229C1B6C623323C20FF06A /* FolderLinkResolver.swift */; };
 		7E44F11F9FB8E76A1E272862 /* ModifierClickKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */; };
@@ -51,6 +54,7 @@
 		AA24BB25C5FD9CCAC469D0F6 /* URL+CloudPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1906E6E4E6C4A59A8593E1 /* URL+CloudPlaceholder.swift */; };
 		AA74F505FEB8B37379A17337 /* MainRunLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB7729E1C7B50F60A6E3ADE /* MainRunLoop.swift */; };
 		ACFCA1D59890BF7D922704D3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C80275E6F8F5E4B247B05C3 /* SettingsView.swift */; };
+		AF05B45B5116EEFE8A0BE824 /* FileCopierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6EFE7195B271C8C28424585 /* FileCopierTests.swift */; };
 		B07197E4AAFAD0627D644306 /* TemporaryTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCB0D065147FB629AC6F4DE /* TemporaryTree.swift */; };
 		B4CFE58C8BC359780CFC838D /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72CBB2132549862836A72C20 /* SharedConstants.swift */; };
 		B7799FF39CA8AFB7D70C4D64 /* FinderSidebarLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3D0C7054EBAB063398B69A /* FinderSidebarLocations.swift */; };
@@ -120,10 +124,13 @@
 		C8BC95D4B7201B5A0AAC5757 /* DirectoryListingCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryListingCache.swift; sourceTree = "<group>"; };
 		CA6FF73F0527AD518CB45B65 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
 		D26A16F15A9D5E426EB48588 /* AgentRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRegistration.swift; sourceTree = "<group>"; };
+		D397D95F6A233041353CB576 /* FilePaster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePaster.swift; sourceTree = "<group>"; };
 		D95384FBFDE341C95FB16675 /* EntryOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryOpener.swift; sourceTree = "<group>"; };
 		DBF7D5739BEA78CFFD95A770 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		DCC0BAA9CE63828D9937DA29 /* ZipDirectoryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipDirectoryParser.swift; sourceTree = "<group>"; };
+		E7C833398B4D31687F081D37 /* FileCopier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileCopier.swift; sourceTree = "<group>"; };
 		E9F915052E9676D94399E4FF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F6EFE7195B271C8C28424585 /* FileCopierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileCopierTests.swift; sourceTree = "<group>"; };
 		F860F8F90BB27BB1D3A6A4C3 /* ModifierClickMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierClickMonitor.swift; sourceTree = "<group>"; };
 		FA8BE438751788DC398CB85E /* DirectoryScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryScanner.swift; sourceTree = "<group>"; };
 		FBA6E900DD6669D6CB3CF16B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
@@ -146,6 +153,7 @@
 			children = (
 				6DE5C1F10ED652515BCE7D4E /* DirectoryListingCacheTests.swift */,
 				7F15ECD42AAB8254FDDF945C /* DirectoryScannerTests.swift */,
+				F6EFE7195B271C8C28424585 /* FileCopierTests.swift */,
 				3D10AD935844F39C90591097 /* ListingDateTextTests.swift */,
 				7187C49BB48DB38FF631B006 /* LocationTests.swift */,
 				8EAAC0D98C149322A80F6232 /* LongPressTrackerTests.swift */,
@@ -172,6 +180,7 @@
 			children = (
 				7A67449C092EDB9C98EA8247 /* ArchiveFileExtractor.swift */,
 				D95384FBFDE341C95FB16675 /* EntryOpener.swift */,
+				D397D95F6A233041353CB576 /* FilePaster.swift */,
 				8D229C1B6C623323C20FF06A /* FolderLinkResolver.swift */,
 			);
 			path = Opening;
@@ -217,6 +226,7 @@
 			children = (
 				C8BC95D4B7201B5A0AAC5757 /* DirectoryListingCache.swift */,
 				FA8BE438751788DC398CB85E /* DirectoryScanner.swift */,
+				E7C833398B4D31687F081D37 /* FileCopier.swift */,
 				229835E28EBD115A8CABAF86 /* ListingDateText.swift */,
 				6D464AC0815E7E2387916133 /* LongPressTracker.swift */,
 				835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */,
@@ -456,6 +466,8 @@
 				05C0E7B8A32EBCF4EF88B127 /* DirectoryListingCacheTests.swift in Sources */,
 				92C727D4E2E50702721BAA70 /* DirectoryScanner.swift in Sources */,
 				78E57BC032FE16AE91A2A13B /* DirectoryScannerTests.swift in Sources */,
+				6EA6B322CB760781F5EC0669 /* FileCopier.swift in Sources */,
+				AF05B45B5116EEFE8A0BE824 /* FileCopierTests.swift in Sources */,
 				D27CA416DBBCAA72FA0AC77D /* FinderSidebarLocations.swift in Sources */,
 				7CAAEB859143D86209C13490 /* FolderLinkResolver.swift in Sources */,
 				888C4EFBBB218507A4C1BE38 /* ListingDateText.swift in Sources */,
@@ -490,6 +502,8 @@
 				FAB5251B318FBB17ABFEE762 /* DirectoryListingCache.swift in Sources */,
 				CB4C3DC6BE1424AA1D498FEA /* DirectoryScanner.swift in Sources */,
 				961B3459344AE9F2E9FC0875 /* EntryOpener.swift in Sources */,
+				7412B29E429D4A7F3F568C29 /* FileCopier.swift in Sources */,
+				31D31A4B5E7F2325F9EF1E81 /* FilePaster.swift in Sources */,
 				FA460D225CB8C9D1B2922FEC /* FinderItemLocator.swift in Sources */,
 				1FD060B6C3BADA73FA86D884 /* FinderServiceProvider.swift in Sources */,
 				B7799FF39CA8AFB7D70C4D64 /* FinderSidebarLocations.swift in Sources */,

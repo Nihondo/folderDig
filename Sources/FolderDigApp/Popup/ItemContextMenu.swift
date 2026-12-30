@@ -2,7 +2,8 @@
 // Finder-like command menu for one file or folder. PopupMenuController attaches it as the
 // submenu of a right-clicked popup item. Finder's own context menu cannot be shown from another
 // app, so this offers the common commands: Open, Open With, Show in Finder, Open in Terminal
-// (folders only), Get Info, Quick Look, Copy, Copy Path, Share and Move to Trash. A file inside a ZIP archive offers the commands that
+// (folders only), Get Info, Quick Look, Copy, Copy Path, Paste Here (folders only), Share and Move to
+// Trash. A file inside a ZIP archive offers the commands that
 // work on an extracted copy: Open, Open With, Quick Look and Copy. The menu items target this object, so keep it alive
 // while the menu can be used.
 
@@ -61,6 +62,11 @@ final class ItemContextMenu: NSObject {
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Copy"), #selector(copy(_:))))
         menu.addItem(item(String(localized: "Copy Path"), #selector(copyPath(_:))))
+        if FolderLinkResolver.isFolder(target.path) {
+            let pasteItem = item(String(localized: "Paste Here"), #selector(paste(_:)))
+            pasteItem.isEnabled = FilePaster.canPaste
+            menu.addItem(pasteItem)
+        }
         menu.addItem(.separator())
         let picker = NSSharingServicePicker(items: [url])
         sharingPicker = picker
@@ -190,6 +196,12 @@ final class ItemContextMenu: NSObject {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(itemURL.path, forType: .string)
+    }
+
+    /// Into the original folder, for an alias: the submenu lists that folder.
+    @objc private func paste(_ sender: NSMenuItem) {
+        guard case .item(_, let target) = subject else { return }
+        FilePaster.paste(into: target)
     }
 
     @objc private func moveToTrash(_ sender: NSMenuItem) {
