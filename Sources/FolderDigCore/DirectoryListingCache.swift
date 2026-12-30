@@ -128,10 +128,11 @@ public final class DirectoryListingCache: @unchecked Sendable {
         .addedToDirectoryDateKey,
     ]
 
-    /// Default loader: reads the directory with `FileManager`.
+    /// Default loader: reads the directory with `FileManager`. The entries of a symbolic link have
+    /// their paths in the folder it points to.
     @Sendable public static func readEntries(of url: URL) throws -> [DirectoryEntry] {
         let urls = try FileManager.default.contentsOfDirectory(
-            at: url,
+            at: followingLink(url),
             includingPropertiesForKeys: resourceKeys,
             options: []
         )
@@ -153,5 +154,16 @@ public final class DirectoryListingCache: @unchecked Sendable {
                 addedDate: values?.addedToDirectoryDate
             )
         }
+    }
+
+    /// The folder `url` points to if it is a symbolic link, which `contentsOfDirectory` does not follow.
+    /// `URL.resolvingSymlinksInPath()` cannot be used: it turns `/private/tmp` back into the link `/tmp`.
+    private static func followingLink(_ url: URL) -> URL {
+        var info = stat()
+        guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFLNK,
+              let resolved = realpath(url.path, nil)
+        else { return url }
+        defer { free(resolved) }
+        return URL(fileURLWithPath: String(cString: resolved), isDirectory: true)
     }
 }

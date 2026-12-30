@@ -55,6 +55,26 @@ final class DirectoryListingCacheTests: XCTestCase {
         XCTAssertEqual(cache.loadCount, 4, "b must have been evicted")
     }
 
+    func testSymbolicLinkListsItsTarget() throws {
+        let file = try tree.file("folder/file.txt")
+        let link = tree.root.appendingPathComponent("link")
+        let linkToLink = tree.root.appendingPathComponent("link to link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file.deletingLastPathComponent())
+        try FileManager.default.createSymbolicLink(at: linkToLink, withDestinationURL: link)
+        let cache = DirectoryListingCache()
+
+        for url in [link, linkToLink] {
+            let entries = try cache.listing(of: url)
+            XCTAssertEqual(entries.map(\.name), ["file.txt"])
+            XCTAssertTrue(try XCTUnwrap(entries.first).path.hasSuffix("/folder/file.txt"))
+        }
+    }
+
+    func testSystemLinkInPrivateFolderIsListed() throws {
+        XCTAssertNoThrow(try DirectoryListingCache().listing(of: URL(fileURLWithPath: "/etc")))
+        XCTAssertNoThrow(try DirectoryListingCache().listing(of: URL(fileURLWithPath: "/private/etc")))
+    }
+
     func testMissingDirectoryThrows() {
         let cache = DirectoryListingCache()
         let missing = tree.root.appendingPathComponent("missing", isDirectory: true)
