@@ -121,9 +121,13 @@ final class MenuClickWatcher {
         return isSwallowingSpace
     }
 
-    /// A new press of the button whose release is awaited: the release came while the tap was disabled.
+    /// Called on a press. The awaited release came while the tap was disabled if the same button is
+    /// pressed again, or if the other button is pressed while the awaited one is up.
     private func forgetMissedRelease(_ release: CGEventType) {
-        if swallowedRelease == release {
+        guard let awaited = swallowedRelease else { return }
+        // The hardware state: this tap keeps the press from the session.
+        if awaited == release
+            || !CGEventSource.buttonState(.hidSystemState, button: awaited == .rightMouseUp ? .right : .left) {
             swallowedRelease = nil
         }
     }

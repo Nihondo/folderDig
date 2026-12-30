@@ -79,8 +79,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppLog.lifecycle.notice("Started interactively")
             _ = AppUpdateController.shared
             registerAgent()
-            settings.onClose = {
-                NSApp.terminate(nil)
+            settings.onClose = { [weak self] in
+                guard let self, self.hasHandledServiceRequest else {
+                    NSApp.terminate(nil)
+                    return
+                }
+                // Something started from the popup, such as Paste Here, may still be running.
+                self.terminateWhenIdle()
             }
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: Self.settingsDelay)
@@ -155,7 +160,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Quits the interactive instance once nothing started from the popup needs it: a window
     /// such as Quick Look or a sharing service, or an Open With or Move to Trash request that is
-    /// still being sent, or a file being extracted from a ZIP archive or pasted. The settings window, if shown, quits the app when it closes instead.
+    /// still being sent, or a file being extracted from a ZIP archive or pasted. The settings window
+    /// counts as a window too; when no Services request came, closing it quits the app at once.
     private func terminateWhenIdle() {
         idleQuitTask?.cancel()
         idleQuitTask = Task { @MainActor [weak self] in
@@ -168,7 +174,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     // Another Services request came; its popup starts a new wait when it closes.
                     return
                 }
-                guard let self else { return }
+                // A request can also come after the wait is over but before this task goes on.
+                guard !Task.isCancelled, let self else { return }
                 // Check everything again after each wait: work can start while a window is open.
                 if wasBusy || Self.isWorkingOnFiles || self.popup.isShowing {
                     delay = Self.idleQuitDelay

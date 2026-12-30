@@ -313,12 +313,11 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         return menu
     }
 
-    /// Opening a package runs the app or opens the document, so its menu has no items that open it.
+    /// Opening a package runs the app or opens the document, so its menu has no items that open it, and
+    /// clicking a ".." that leads to one does nothing.
     private func populate(_ menu: NSMenu, withFolder folder: URL, isPackage: Bool = false) {
         let showsIcons = AppSettings.showsIcons()
-        if !isPackage {
-            addHeader(to: menu, for: folder, showsIcons: showsIcons)
-        }
+        addHeader(to: menu, for: folder, showsIcons: showsIcons, canOpen: !isPackage)
 
         let options = AppSettings.popupScanOptions()
         let entries: [DirectoryEntry]
@@ -434,12 +433,12 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     }
 
     /// The items above the listing that the settings ask for, followed by a separator if there are any.
-    private func addHeader(to menu: NSMenu, for folder: URL, showsIcons: Bool) {
+    private func addHeader(to menu: NSMenu, for folder: URL, showsIcons: Bool, canOpen: Bool = true) {
         if AppSettings.showsParentFolderItem(), menusOfferingParent.contains(ObjectIdentifier(menu)),
            let parent = FolderLinkResolver.parentFolder(of: folder) {
             addParentItem(to: menu, for: parent, showsIcons: showsIcons)
         }
-        if AppSettings.showsOpenFolderItem() {
+        if canOpen, AppSettings.showsOpenFolderItem() {
             addOpenFolderItem(to: menu, for: folder, showsIcons: showsIcons)
         }
         if menu.numberOfItems > 0 {
@@ -453,8 +452,12 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         item.setAlwaysVisibleImage(
             showsIcons ? NSWorkspace.shared.icon(forFile: parent.path).resized(to: Self.iconSize) : nil
         )
-        item.representedObject = ParentFolder(url: parent)
-        item.submenu = makeMenu(for: .folder(parent), offersParent: true)
+        if FolderLinkResolver.isPackage(parent) {
+            item.submenu = makeMenu(for: .package(parent), offersParent: true)
+        } else {
+            item.representedObject = ParentFolder(url: parent)
+            item.submenu = makeMenu(for: .folder(parent), offersParent: true)
+        }
         menu.addItem(item)
     }
 

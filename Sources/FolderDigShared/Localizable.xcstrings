@@ -1050,12 +1050,12 @@
         }
       }
     },
-    "Without the “Open” item, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup." : {
+    "Without the “Open” item, open a folder by clicking its item in the list." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「開く」項目をオフにした場合、フォルダはその項目をクリックして開きます。ポップアップを開いた元のフォルダは、ポップアップからは開けなくなります。"
+            "value" : "「開く」項目をオフにした場合、フォルダは一覧の項目をクリックして開きます。"
           }
         }
       }

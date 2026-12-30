@@ -70,6 +70,24 @@ final class DirectoryListingCacheTests: XCTestCase {
         }
     }
 
+    func testRetargetedLinkListsItsNewTarget() throws {
+        // Same names and same modification time, as copies of one folder can have.
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let targets = try ["A", "B"].map { try tree.file("\($0)/shared.txt").deletingLastPathComponent() }
+        for target in targets {
+            try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: target.path)
+        }
+        let link = tree.root.appendingPathComponent("link")
+        let cache = DirectoryListingCache()
+
+        for target in targets {
+            try? FileManager.default.removeItem(at: link)
+            try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+            let path = try XCTUnwrap(try cache.listing(of: link).first).path
+            XCTAssertTrue(path.hasSuffix("/\(target.lastPathComponent)/shared.txt"), path)
+        }
+    }
+
     func testSystemLinkInPrivateFolderIsListed() throws {
         XCTAssertNoThrow(try DirectoryListingCache().listing(of: URL(fileURLWithPath: "/etc")))
         XCTAssertNoThrow(try DirectoryListingCache().listing(of: URL(fileURLWithPath: "/private/etc")))

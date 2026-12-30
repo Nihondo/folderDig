@@ -150,7 +150,7 @@ Open `folderDig.app` from the Applications folder to show the settings window, t
 | **Popup Menu** | Items per folder | Maximum items listed per folder in the popup menu (50–5000, default: 500). |
 | | Show icons | Shows file and folder icons in the menu (default: on). |
 | | Show “..” to go to the parent folder | Starts the popup with **..**, which leads to the parent folder (default: off). |
-| | Show “Open” item for each folder | Starts each folder menu with **Open "name"** (default: on). When off, click a folder item directly to open it; the folder the popup was opened for can no longer be opened from the popup. |
+| | Show “Open” item for each folder | Starts each folder menu with **Open "name"** (default: on). When off, open a folder by clicking its item in the list. The folder the popup was opened for is in the list of its parent folder, which **..** shows. |
 | | Show dates | When sorting by a date, shows that date at the right of each item, or the time for items from today (default: on). |
 | | Show hidden files | Includes hidden files and folders such as dotfiles (default: off). |
 | | Show folders first | Lists folders before files (default: on). |

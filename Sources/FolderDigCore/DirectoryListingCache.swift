@@ -74,9 +74,11 @@ public final class DirectoryListingCache: @unchecked Sendable {
         lock.withLock { loads }
     }
 
-    /// Returns the listing of `url`, reading the disk only when the directory changed.
+    /// Returns the listing of `url`, reading the disk only when the directory changed. A symbolic link
+    /// is resolved first, so that a link that now points elsewhere never gives the entries of its old
+    /// target; the entries have their paths in the target.
     public func listing(of url: URL) throws -> [DirectoryEntry] {
-        let path = url.standardizedFileURL.path
+        let path = Self.followingLink(url.standardizedFileURL).path
         let stamp = try Self.modificationStamp(ofPath: path)
 
         if let cached = lock.withLock({ () -> [DirectoryEntry]? in
@@ -128,11 +130,10 @@ public final class DirectoryListingCache: @unchecked Sendable {
         .addedToDirectoryDateKey,
     ]
 
-    /// Default loader: reads the directory with `FileManager`. The entries of a symbolic link have
-    /// their paths in the folder it points to.
+    /// Default loader: reads the directory with `FileManager`, which does not follow a symbolic link.
     @Sendable public static func readEntries(of url: URL) throws -> [DirectoryEntry] {
         let urls = try FileManager.default.contentsOfDirectory(
-            at: followingLink(url),
+            at: url,
             includingPropertiesForKeys: resourceKeys,
             options: []
         )
@@ -156,7 +157,7 @@ public final class DirectoryListingCache: @unchecked Sendable {
         }
     }
 
-    /// The folder `url` points to if it is a symbolic link, which `contentsOfDirectory` does not follow.
+    /// The folder `url` points to if it is a symbolic link.
     /// `URL.resolvingSymlinksInPath()` cannot be used: it turns `/private/tmp` back into the link `/tmp`.
     private static func followingLink(_ url: URL) -> URL {
         var info = stat()

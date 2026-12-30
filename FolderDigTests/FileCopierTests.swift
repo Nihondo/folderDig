@@ -75,16 +75,19 @@ final class FileCopierTests: XCTestCase {
     func testFolderIsNotCopiedIntoItself() throws {
         let source = try tree.folder("source")
         let inner = try tree.folder("source/inner")
+        // A "/" and a combining mark are one character in Swift.
+        let combining = try tree.folder("source/inner/\u{301}sub")
         // A sibling whose name starts the same is not inside it.
         let sibling = try tree.folder("source 2")
         let link = tree.root.appendingPathComponent("link")
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: inner)
 
-        for folder in [source, inner, link] {
+        for folder in [source, inner, link, combining] {
             XCTAssertThrowsError(try paste(source, into: folder)) { XCTAssertTrue($0 is FileCopierError) }
         }
         XCTAssertEqual(try names(in: source), ["inner"])
-        XCTAssertEqual(try names(in: inner), [])
+        XCTAssertEqual(try names(in: inner), ["\u{301}sub"])
+        XCTAssertEqual(try names(in: combining), [])
         XCTAssertEqual(try paste(source, into: sibling), "source")
     }
 
@@ -119,6 +122,66 @@ final class FileCopierTests: XCTestCase {
         XCTAssertNotEqual(info.st_flags & UInt32(UF_IMMUTABLE), 0)
         XCTAssertEqual(lstat(folder.appendingPathComponent("read only").path, &info), 0)
         XCTAssertEqual(info.st_mode & 0o777, 0o555)
+    }
+
+    func testCopiesIntoTheTargetOfALink() throws {
+        let folder = try tree.folder("target")
+        let link = tree.root.appendingPathComponent("link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: folder)
+
+        let copy = try FileCopier.copy(try tree.file("file.txt"), into: link, naming: Self.naming)
+
+        XCTAssertEqual(copy.deletingLastPathComponent().lastPathComponent, "target")
+        XCTAssertEqual(try names(in: folder), ["file.txt"])
+    }
+
+    /// ~/Documents and the other folders of a home folder have such an access control list.
+    func testFolderThatDeniesDeletionIsCopiedWithItsAccessList() throws {
+        let source = try tree.folder("source")
+        let folder = try tree.folder("target")
+        try chmodTool("+a", "everyone deny delete", source)
+        let copy = folder.appendingPathComponent("source")
+        defer { for url in [source, copy] { try? chmodTool("-N", url) } }
+
+        XCTAssertEqual(try paste(source, into: folder), "source")
+        let list = try XCTUnwrap(acl_get_link_np(copy.path, ACL_TYPE_EXTENDED))
+        acl_free(UnsafeMutableRawPointer(list))
+    }
+
+    /// What is left after a failed copy of a folder with such items.
+    func testTemporaryFolderWithProtectedItemsIsRemoved() throws {
+        let folder = try tree.folder("temporary")
+        let locked = try tree.file("temporary/copy/locked.txt")
+        let readOnly = try tree.file("temporary/copy/read only/sub/file.txt").deletingLastPathComponent()
+        let denied = try tree.file("temporary/copy/denied/file.txt").deletingLastPathComponent()
+        let outside = try tree.file("outside.txt")
+        try FileManager.default.createSymbolicLink(
+            at: folder.appendingPathComponent("copy/link"), withDestinationURL: outside
+        )
+        chflags(outside.path, UInt32(UF_IMMUTABLE))
+        defer { chflags(outside.path, 0) }
+        chflags(locked.path, UInt32(UF_IMMUTABLE))
+        chmod(readOnly.path, 0o555)
+        chmod(readOnly.deletingLastPathComponent().path, 0o555)
+        try chmodTool("+a", "everyone deny delete,delete_child", denied)
+        XCTAssertThrowsError(try FileManager.default.removeItem(at: folder))
+
+        FileCopier.removeTemporaryFolder(folder)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+        // The target of a link in it is left alone.
+        var info = stat()
+        XCTAssertEqual(lstat(outside.path, &info), 0)
+        XCTAssertNotEqual(info.st_flags & UInt32(UF_IMMUTABLE), 0)
+    }
+
+    private func chmodTool(_ arguments: Any...) throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/chmod")
+        process.arguments = arguments.map { ($0 as? URL)?.path ?? "\($0)" }
+        try process.run()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
     }
 
     func testFailedCopyLeavesNothingBehind() throws {
