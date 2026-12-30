@@ -12,6 +12,17 @@
         }
       }
     },
+    "“%@” could not be pasted." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」をペーストできませんでした。"
+          }
+        }
+      }
+    },
     "%@ (default)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -33,12 +44,45 @@
         }
       }
     },
+    "%@ copy" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のコピー"
+          }
+        }
+      }
+    },
+    "%@ copy %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のコピー %lld"
+          }
+        }
+      }
+    },
     "%@ s" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 秒"
+          }
+        }
+      }
+    },
+    "%lld items could not be pasted." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 項目をペーストできませんでした。"
           }
         }
       }
@@ -50,6 +94,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ほか %lld 項目…"
+          }
+        }
+      }
+    },
+    "A folder cannot be pasted into itself." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを、それ自身の中にペーストすることはできません。"
           }
         }
       }
@@ -214,6 +269,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パス名をコピー"
+          }
+        }
+      }
+    },
+    "Copy the files again. If this keeps happening, allow folderDig to paste from other apps in System Settings ▸ Privacy & Security." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルをもう一度コピーしてください。繰り返し起きる場合は、「システム設定 ▸ プライバシーとセキュリティ」で、folderDig がほかのアプリからペーストすることを許可してください。"
           }
         }
       }
@@ -637,6 +703,17 @@
         }
       }
     },
+    "Paste Here" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにペースト"
+          }
+        }
+      }
+    },
     "Popup Menu" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -768,6 +845,7 @@
       }
     },
     "Show “..” to go to the parent folder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -800,101 +878,12 @@
       }
     },
     "Show dates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日付を表示"
-          }
-        }
-      }
-    },
-    "%@ copy" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@のコピー"
-          }
-        }
-      }
-    },
-    "%@ copy %lld" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@のコピー %lld"
-          }
-        }
-      }
-    },
-    "%lld items could not be pasted." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 項目をペーストできませんでした。"
-          }
-        }
-      }
-    },
-    "A folder cannot be pasted into itself." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フォルダを、それ自身の中にペーストすることはできません。"
-          }
-        }
-      }
-    },
-    "Copy the files again. If this keeps happening, allow folderDig to paste from other apps in System Settings ▸ Privacy & Security." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファイルをもう一度コピーしてください。繰り返し起きる場合は、「システム設定 ▸ プライバシーとセキュリティ」で、folderDig がほかのアプリからペーストすることを許可してください。"
-          }
-        }
-      }
-    },
-    "Paste Here" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここにペースト"
-          }
-        }
-      }
-    },
-    "The clipboard could not be read." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クリップボードを読み取れませんでした。"
-          }
-        }
-      }
-    },
-    "“%@” could not be pasted." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」をペーストできませんでした。"
-          }
-        }
-      }
-    },
-    "Show Package Contents" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パッケージの内容を表示"
           }
         }
       }
@@ -943,6 +932,17 @@
         }
       }
     },
+    "Show Package Contents" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッケージの内容を表示"
+          }
+        }
+      }
+    },
     "Shows a folder's contents as a menu, right from Finder." : {
       "localizations" : {
         "ja" : {
@@ -982,6 +982,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アーカイブが壊れているか、変更されています。"
+          }
+        }
+      }
+    },
+    "The clipboard could not be read." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップボードを読み取れませんでした。"
           }
         }
       }
