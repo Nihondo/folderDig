@@ -85,6 +85,7 @@ You can also open the popup from Finder's standard context menu without using lo
 | Point at a ZIP archive | Opens its contents as a submenu. See [ZIP archives](#zip-archives). |
 | Click a file | Opens the file with its default app. |
 | Click a folder | Opens that folder in Finder (requires **Accessibility** permission). |
+| Point at **..** at the top of the popup | Opens the parent folder as a submenu, where you can point at **..** again to go further up. From an external disk, it goes up to the list of disks. Click it to open the parent folder in Finder. Turn this item on in the **Popup Menu** pane (default: off). |
 | Choose **Open "name"** at the top of a folder menu | Opens that folder in Finder. You can hide this item in the **Popup Menu** pane. |
 | Hold **Option (⌥)** | Switches **Open** to **Show "name" in Finder**. Option-clicking a folder item also reveals it in Finder. |
 | Click **N more items…** | Shown when a folder exceeds the item limit (default: 500). Opens the folder in Finder. |
@@ -146,6 +147,7 @@ Open `folderDig.app` from the Applications folder to show the settings window, t
 | | Services | Explains how to open folderDig from the Services menu and assign a keyboard shortcut. |
 | **Popup Menu** | Items per folder | Maximum items listed per folder in the popup menu (50–5000, default: 500). |
 | | Show icons | Shows file and folder icons in the menu (default: on). |
+| | Show “..” to go to the parent folder | Starts the popup with **..**, which leads to the parent folder (default: off). |
 | | Show “Open” item for each folder | Starts each folder menu with **Open "name"** (default: on). When off, click a folder item directly to open it; the folder the popup was opened for can no longer be opened from the popup. |
 | | Show hidden files | Includes hidden files and folders such as dotfiles (default: off). |
 | | Show folders first | Lists folders before files (default: on). |

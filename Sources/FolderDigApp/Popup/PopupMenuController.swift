@@ -6,6 +6,8 @@
 // so a link cycle only goes as deep as the user browses.
 // ZIP archives open as submenus too. Folders inside one can only be browsed; a file inside one is
 // extracted to a temporary folder when it is opened.
+// Optionally the popup starts with "..", whose submenu lists the parent folder. Only the first menu
+// and the menus reached through ".." have it; elsewhere the parent is the menu to the left.
 // Clicking a folder item itself opens the folder (Option: shows it in Finder). AppKit sends no
 // action for items with submenus, so MenuClickWatcher reports the click and the highlighted
 // item decides what was clicked.
@@ -36,9 +38,16 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         let target: URL
     }
 
+    /// What the ".." item stands for. Not a plain URL, so that the item gets no command menu.
+    private struct ParentFolder {
+        let url: URL
+    }
+
     private let scanner: DirectoryScanner
     private var containerByMenu: [ObjectIdentifier: Container] = [:]
     private var populatedMenus: Set<ObjectIdentifier> = []
+    /// The first menu and the menus reached through "..", which can start with "..".
+    private var menusOfferingParent: Set<ObjectIdentifier> = []
     private var iconsByType: [String: NSImage] = [:]
     private(set) var isShowing = false
     private var rootMenu: NSMenu?
@@ -73,6 +82,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         defer {
             containerByMenu.removeAll()
             populatedMenus.removeAll()
+            menusOfferingParent.removeAll()
             rootMenu = nil
             highlightedItem = nil
             clickAction = nil
@@ -82,7 +92,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             isShowing = false
         }
 
-        let menu = makeMenu(for: container(at: folder))
+        let menu = makeMenu(for: container(at: folder), offersParent: true)
         rootMenu = menu
         if let location = CGEvent(source: nil)?.location {
             heldPress.begin(at: location)
@@ -163,6 +173,9 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         if case .item(let url, let target) = commandSubject(of: item) {
             let reveals = flags.contains(.maskAlternate)
             clickAction = { reveals ? EntryOpener.reveal(url) : EntryOpener.open(target) }
+        } else if let parent = item.representedObject as? ParentFolder {
+            let reveals = flags.contains(.maskAlternate)
+            clickAction = { reveals ? EntryOpener.reveal(parent.url) : EntryOpener.open(parent.url) }
         } else if let file = item.representedObject as? ArchiveFile {
             clickAction = { Self.open(file) }
         } else {
@@ -200,7 +213,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         return true
     }
 
-    /// `N more items…` has none: its title does not say that it stands for the whole folder, so
+    /// `N more items…` and ".." have none: their titles do not say which folder they stand for, so
     /// commands such as Move to Trash would be dangerous there.
     private func commandSubject(of item: NSMenuItem) -> ItemContextMenu.Subject? {
         guard item.action != #selector(openRemainingItems(_:)) else { return nil }
@@ -262,19 +275,20 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         FolderLinkResolver.isZipArchive(url) ? .archive(url) : .folder(url)
     }
 
-    private func makeMenu(for container: Container) -> NSMenu {
+    private func makeMenu(for container: Container, offersParent: Bool = false) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
         containerByMenu[ObjectIdentifier(menu)] = container
+        if offersParent {
+            menusOfferingParent.insert(ObjectIdentifier(menu))
+        }
         return menu
     }
 
     private func populate(_ menu: NSMenu, withFolder folder: URL) {
         let showsIcons = AppSettings.showsIcons()
-        if AppSettings.showsOpenFolderItem() {
-            addOpenFolderHeader(to: menu, for: folder, showsIcons: showsIcons)
-        }
+        addHeader(to: menu, for: folder, showsIcons: showsIcons)
 
         let entries: [DirectoryEntry]
         do {
@@ -330,9 +344,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     }
 
     private func populate(_ menu: NSMenu, withArchive url: URL) {
-        if AppSettings.showsOpenFolderItem() {
-            addOpenFolderHeader(to: menu, for: url, showsIcons: AppSettings.showsIcons())
-        }
+        addHeader(to: menu, for: url, showsIcons: AppSettings.showsIcons())
         do {
             addEntries(of: "", in: try ZipArchive(url: url), to: menu)
         } catch ZipArchiveError.notDownloaded {
@@ -375,8 +387,33 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         }
     }
 
-    /// `Open "<name>"`, its Option alternate `Show "<name>" in Finder`, and a separator.
-    private func addOpenFolderHeader(to menu: NSMenu, for folder: URL, showsIcons: Bool) {
+    /// The items above the listing that the settings ask for, followed by a separator if there are any.
+    private func addHeader(to menu: NSMenu, for folder: URL, showsIcons: Bool) {
+        if AppSettings.showsParentFolderItem(), menusOfferingParent.contains(ObjectIdentifier(menu)),
+           let parent = FolderLinkResolver.parentFolder(of: folder) {
+            addParentItem(to: menu, for: parent, showsIcons: showsIcons)
+        }
+        if AppSettings.showsOpenFolderItem() {
+            addOpenFolderItem(to: menu, for: folder, showsIcons: showsIcons)
+        }
+        if menu.numberOfItems > 0 {
+            menu.addItem(.separator())
+        }
+    }
+
+    /// "..", with the parent folder as its submenu.
+    private func addParentItem(to menu: NSMenu, for parent: URL, showsIcons: Bool) {
+        let item = NSMenuItem(title: "..", action: nil, keyEquivalent: "")
+        item.setAlwaysVisibleImage(
+            showsIcons ? NSWorkspace.shared.icon(forFile: parent.path).resized(to: Self.iconSize) : nil
+        )
+        item.representedObject = ParentFolder(url: parent)
+        item.submenu = makeMenu(for: .folder(parent), offersParent: true)
+        menu.addItem(item)
+    }
+
+    /// `Open "<name>"` and its Option alternate `Show "<name>" in Finder`.
+    private func addOpenFolderItem(to menu: NSMenu, for folder: URL, showsIcons: Bool) {
         let folderName = DirectoryScanner.displayName(of: folder)
         let openFolder = actionItem(
             title: String(localized: "Open “\(folderName)”"),
@@ -388,7 +425,6 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         )
         menu.addItem(openFolder)
         menu.addItem(alternateRevealItem(for: folder))
-        menu.addItem(.separator())
     }
 
     private func actionItem(title: String, url: URL, action: Selector) -> NSMenuItem {

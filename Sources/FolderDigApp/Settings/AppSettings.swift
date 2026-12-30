@@ -12,6 +12,7 @@ enum AppSettings {
         static let sortOrder = "sortOrder"
         static let showsIcons = "showsIcons"
         static let showsOpenFolderItem = "showsOpenFolderItem"
+        static let showsParentFolderItem = "showsParentFolderItem"
         static let showsImagePreviews = "showsImagePreviews"
         static let modifierClickEnabled = "modifierClickEnabled"
         static let modifierClickKeys = "modifierClickKeys"
@@ -28,6 +29,7 @@ enum AppSettings {
         static let sortOrder = ListingSortOrder.name
         static let showsIcons = true
         static let showsOpenFolderItem = true
+        static let showsParentFolderItem = false
         static let showsImagePreviews = false
         static let modifierClickEnabled = true
         static let modifierClickKeys = ModifierClickKeys.command
@@ -48,6 +50,7 @@ enum AppSettings {
             Key.sortOrder: Default.sortOrder.rawValue,
             Key.showsIcons: Default.showsIcons,
             Key.showsOpenFolderItem: Default.showsOpenFolderItem,
+            Key.showsParentFolderItem: Default.showsParentFolderItem,
             Key.showsImagePreviews: Default.showsImagePreviews,
             Key.modifierClickEnabled: Default.modifierClickEnabled,
             Key.modifierClickKeys: Default.modifierClickKeys.rawValue,
@@ -86,6 +89,11 @@ enum AppSettings {
     /// Whether each folder menu starts with `Open "<name>"` (and its Option alternate).
     static func showsOpenFolderItem(from defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: Key.showsOpenFolderItem)
+    }
+
+    /// Whether the popup starts with "..", whose submenu lists the parent folder.
+    static func showsParentFolderItem(from defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Key.showsParentFolderItem)
     }
 
     /// Whether an image is previewed as soon as the pointer rests on it, without pressing Space.

@@ -767,6 +767,16 @@
         }
       }
     },
+    "Show “..” to go to the parent folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "親フォルダに移動する「..」を表示"
+          }
+        }
+      }
+    },
     "Show “%@” in Finder" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -940,12 +950,12 @@
         }
       }
     },
-    "Without it, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup." : {
+    "Without the “Open” item, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オフにした場合、フォルダはその項目をクリックして開きます。ポップアップを開いた元のフォルダは、ポップアップからは開けなくなります。"
+            "value" : "「開く」項目をオフにした場合、フォルダはその項目をクリックして開きます。ポップアップを開いた元のフォルダは、ポップアップからは開けなくなります。"
           }
         }
       }

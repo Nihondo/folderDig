@@ -94,6 +94,8 @@ struct SettingsView: View {
     @AppStorage(AppSettings.Key.showsIcons) private var showsIcons = AppSettings.Default.showsIcons
     @AppStorage(AppSettings.Key.showsOpenFolderItem) private var showsOpenFolderItem = AppSettings.Default
         .showsOpenFolderItem
+    @AppStorage(AppSettings.Key.showsParentFolderItem) private var showsParentFolderItem = AppSettings.Default
+        .showsParentFolderItem
     @AppStorage(AppSettings.Key.showsImagePreviews) private var showsImagePreviews = AppSettings.Default
         .showsImagePreviews
     @AppStorage(AppSettings.Key.modifierClickEnabled) private var isModifierClickEnabled = AppSettings.Default
@@ -174,9 +176,10 @@ struct SettingsView: View {
                 LabeledContent("Items per folder", value: "\(popupMaxItems)")
             }
             Toggle("Show icons", isOn: $showsIcons)
+            Toggle("Show “..” to go to the parent folder", isOn: $showsParentFolderItem)
             Toggle("Show “Open” item for each folder", isOn: $showsOpenFolderItem)
         } footer: {
-            Text("Without it, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup.")
+            Text("Without the “Open” item, open a folder by clicking its item. The folder the popup was opened for cannot be opened from the popup.")
                 .foregroundStyle(.secondary)
         }
         Section("Listing") {

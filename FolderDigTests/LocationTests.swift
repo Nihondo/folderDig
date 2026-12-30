@@ -33,4 +33,30 @@ final class LocationTests: XCTestCase {
         XCTAssertFalse(FolderLinkResolver.isFolder(tree.root.appendingPathComponent("link to Some.app").path))
         XCTAssertFalse(FolderLinkResolver.isFolder(package.path))
     }
+
+    func testParentFolder() {
+        func parent(_ path: String) -> String? {
+            FolderLinkResolver.parentFolder(of: URL(fileURLWithPath: path))?.path
+        }
+
+        XCTAssertEqual(parent("/a/b"), "/a")
+        XCTAssertEqual(parent("/a/b/"), "/a")
+        XCTAssertEqual(parent("/a/archive.zip"), "/a")
+        XCTAssertEqual(parent("/Users"), "/")
+        XCTAssertNil(parent("/"))
+        // The list of disks is the top for an external disk.
+        XCTAssertEqual(parent("/Volumes/Disk"), "/Volumes")
+        XCTAssertNil(parent("/Volumes"))
+    }
+
+    func testParentFolderStopsAtICloudDrive() {
+        let iCloudDrive = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+
+        XCTAssertNil(FolderLinkResolver.parentFolder(of: iCloudDrive))
+        XCTAssertEqual(
+            FolderLinkResolver.parentFolder(of: iCloudDrive.appendingPathComponent("folder"))?.path,
+            iCloudDrive.path
+        )
+    }
 }

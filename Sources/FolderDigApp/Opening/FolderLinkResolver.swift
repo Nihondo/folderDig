@@ -1,6 +1,7 @@
 // MARK: - FolderLinkResolver.swift
 // Decides which items the popup can show the contents of (folders and ZIP archives), and resolves
 // Finder aliases and symbolic links that point to one.
+// Also names the parent folder that the popup's ".." item leads to.
 // Used by modifier-click (the clicked item), the Services entry and the popup menu (link entries
 // become submenus; loading is lazy, so a link cycle goes only as deep as the user browses).
 
@@ -41,6 +42,19 @@ enum FolderLinkResolver {
         guard !entry.isFolder, isLinkType(entry.typeIdentifier) else { return nil }
         return container(for: URL(fileURLWithPath: entry.path))
     }
+
+    /// The folder that contains `url`, by its path alone: links are not followed. `nil` for the root
+    /// folder, at the top of iCloud Drive, which lies in an internal folder of macOS, and for `/Volumes`:
+    /// it lists the disks, and going on to `/` would silently change to the startup disk.
+    static func parentFolder(of url: URL) -> URL? {
+        let path = url.path
+        let parent = (path as NSString).deletingLastPathComponent
+        guard path != "/", path != "/Volumes", !parent.isEmpty, parent != iCloudContainersPath else { return nil }
+        return URL(fileURLWithPath: parent, isDirectory: true)
+    }
+
+    private static let iCloudContainersPath = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Mobile Documents", isDirectory: true).path
 
     /// `true` for directories that are not packages (bundles such as `.app` count as files).
     /// Symbolic links are followed.
