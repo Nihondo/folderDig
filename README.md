@@ -120,6 +120,7 @@ Right-click (or **⌃-click**) any file or folder inside the popup menu to open 
 - **Open** — Opens the item with its default app.
 - **Open With ▸** — Opens the item with another app (the default app appears first).
 - **Show in Finder** — Reveals and selects the item in Finder.
+- **Show Package Contents ▸** — Opens the contents of an app or other package as a submenu (packages only).
 - **Open in Terminal** — Opens a Terminal window at the folder (folders only).
 - **Get Info** — Opens Finder's Get Info window. The first time you use this, macOS asks whether folderDig may control Finder; allow it so Finder can open the window.
 - **Quick Look** — Previews the item in Quick Look.

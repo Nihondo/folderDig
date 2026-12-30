@@ -889,6 +889,16 @@
         }
       }
     },
+    "Show Package Contents" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッケージの内容を表示"
+          }
+        }
+      }
+    },
     "Show folders first" : {
       "extractionState" : "stale",
       "localizations" : {

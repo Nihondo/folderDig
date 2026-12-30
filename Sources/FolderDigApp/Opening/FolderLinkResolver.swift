@@ -69,6 +69,12 @@ enum FolderLinkResolver {
         return values?.isPackage != true
     }
 
+    /// `true` for directories that Finder shows as one file, such as apps. Symbolic links are followed.
+    static func isPackage(_ url: URL) -> Bool {
+        let values = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        return values?.isDirectory == true && values?.isPackage == true
+    }
+
     private static func isLinkType(_ identifier: String?) -> Bool {
         guard let type = identifier.flatMap(UTType.init) else { return false }
         return type.conforms(to: .aliasFile) || type.conforms(to: .symbolicLink)

@@ -1,7 +1,8 @@
 // MARK: - ItemContextMenu.swift
 // Finder-like command menu for one file or folder. PopupMenuController attaches it as the
 // submenu of a right-clicked popup item. Finder's own context menu cannot be shown from another
-// app, so this offers the common commands: Open, Open With, Show in Finder, Open in Terminal
+// app, so this offers the common commands: Open, Open With, Show in Finder, Show Package Contents
+// (packages only, a submenu that PopupMenuController fills), Open in Terminal
 // (folders only), Get Info, Quick Look, Copy, Copy Path, Paste Here (folders only), Share and Move to
 // Trash. A file inside a ZIP archive offers the commands that
 // work on an extracted copy: Open, Open With, Quick Look and Copy. The menu items target this object, so keep it alive
@@ -21,13 +22,16 @@ final class ItemContextMenu: NSObject {
     }
 
     private let subject: Subject
+    /// Lists the package that the subject is, or `nil` if it is none.
+    private let packageContents: NSMenu?
     /// Kept alive with this object; its share menu item refers back to it.
     private var sharingPicker: NSSharingServicePicker?
 
     private static let iconSize = NSSize(width: 16, height: 16)
 
-    init(_ subject: Subject) {
+    init(_ subject: Subject, packageContents: NSMenu? = nil) {
         self.subject = subject
+        self.packageContents = packageContents
     }
 
     func makeMenu() -> NSMenu {
@@ -54,6 +58,11 @@ final class ItemContextMenu: NSObject {
         menu.addItem(openWithItem())
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Show in Finder"), #selector(showInFinder(_:))))
+        if let packageContents {
+            let contentsItem = NSMenuItem(title: String(localized: "Show Package Contents"), action: nil, keyEquivalent: "")
+            contentsItem.submenu = packageContents
+            menu.addItem(contentsItem)
+        }
         if FolderLinkResolver.isFolder(target.path) {
             menu.addItem(item(String(localized: "Open in Terminal"), #selector(openInTerminal(_:))))
         }

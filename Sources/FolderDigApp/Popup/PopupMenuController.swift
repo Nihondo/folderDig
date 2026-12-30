@@ -18,6 +18,8 @@
 // Right-clicking (or ⌃-clicking) an item shows its commands (ItemContextMenu) as a submenu of
 // that item, so the popup stays open. AppKit cannot track a second menu while one is open, but
 // it does open a submenu that is attached to the highlighted item during tracking.
+// The commands of a package, such as an app, include its contents as a further submenu. The items in it
+// have commands too, so several command menus can be attached at once, each inside the one before.
 
 import AppKit
 import UniformTypeIdentifiers
@@ -27,6 +29,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     /// What a lazily filled menu lists.
     private enum Container {
         case folder(URL)
+        case package(URL)
         case archive(URL)
         case archiveFolder(ZipArchive, path: String)
     }
@@ -55,8 +58,12 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
     private var highlightedItem: NSMenuItem?
     /// Opens an item with a submenu that was clicked during tracking; run after the menu has closed.
     private var clickAction: (() -> Void)?
-    /// The item whose submenu is temporarily its command menu, with what to restore.
-    private var commandsAttachment: (item: NSMenuItem, originalSubmenu: NSMenu?, commands: ItemContextMenu)?
+    /// The items whose submenu is temporarily their command menu, with what to restore. Each item after
+    /// the first is in the package contents that the command menu of the one before it shows.
+    private var commandsAttachments: [(item: NSMenuItem, originalSubmenu: NSMenu?, commands: ItemContextMenu)] = []
+    /// Command menus are kept until the popup closes: the menus of a package's contents are in them, and
+    /// the `ObjectIdentifier` of a released menu could be given to a new one.
+    private var commandMenus: [NSMenu] = []
     /// Pending until the pointer, with the button still held after a long press, has moved away from
     /// where the popup opened.
     private var heldPress = LongPressTracker(tolerance: heldPressTolerance)
@@ -86,7 +93,8 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             rootMenu = nil
             highlightedItem = nil
             clickAction = nil
-            commandsAttachment = nil
+            commandsAttachments.removeAll()
+            commandMenus.removeAll()
             heldPress.cancel()
             preview.close()
             isShowing = false
@@ -114,13 +122,14 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         populatedMenus.insert(id)
         switch container {
         case .folder(let url): populate(menu, withFolder: url)
+        case .package(let url): populate(menu, withFolder: url, isPackage: true)
         case .archive(let url): populate(menu, withArchive: url)
         case .archiveFolder(let archive, let path): addEntries(of: path, in: archive, to: menu)
         }
     }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
-        if let attached = commandsAttachment?.item, let item, item !== attached, isFolderMenu(menu),
+        if let attached = commandsAttachments.last?.item, let item, !Self.isItem(item, in: attached),
            !Self.item(item, leadsTo: attached.menu) {
             scheduleCommandsRestore()
         }
@@ -191,17 +200,18 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         guard let item = highlightedItem, let subject = commandSubject(of: item),
               let menu = item.menu, isFolderMenu(menu)
         else { return false }
-        if commandsAttachment?.item === item {
+        restoreSubmenus(exceptLeadingTo: item)
+        if commandsAttachments.last?.item === item {
             return true
         }
-        restoreCommandsSubmenu()
 
-        let commands = ItemContextMenu(subject)
+        let commands = ItemContextMenu(subject, packageContents: packageContentsMenu(for: subject))
         let commandMenu = commands.makeMenu()
+        commandMenus.append(commandMenu)
         // Keeps `highlightedItem` following the pointer into the command menu, so that a click
         // on a command is not taken for a click on the item.
         commandMenu.delegate = self
-        commandsAttachment = (item, item.submenu, commands)
+        commandsAttachments.append((item, item.submenu, commands))
         item.submenu = commandMenu
         updatePreview()
         AppLog.popup.debug("Commands for \(item.title, privacy: .private)")
@@ -222,6 +232,12 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         return (item.representedObject as? ArchiveFile).map { .archiveFile($0) }
     }
 
+    /// Filled when it opens, like the submenu of a folder. `nil` if the subject is not a package.
+    private func packageContentsMenu(for subject: ItemContextMenu.Subject) -> NSMenu? {
+        guard case .item(let url, _) = subject, FolderLinkResolver.isPackage(url) else { return nil }
+        return makeMenu(for: .package(url))
+    }
+
     private func isFolderMenu(_ menu: NSMenu) -> Bool {
         containerByMenu[ObjectIdentifier(menu)] != nil
     }
@@ -236,24 +252,35 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         return false
     }
 
+    /// `true` for the attached item itself and everything in its command menu, at any depth.
+    private static func isItem(_ item: NSMenuItem, in attached: NSMenuItem) -> Bool {
+        item === attached || Self.item(attached, leadsTo: item.menu)
+    }
+
     /// Restores after the highlight has moved on, so the item's own submenu does not reopen. This goes
     /// by `highlightedItem`, because a closed submenu still names its old `NSMenu.highlightedItem`.
     private func scheduleCommandsRestore() {
         RunLoop.main.perform(inModes: [.common]) { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, let attached = self.commandsAttachment?.item,
-                      self.highlightedItem !== attached,
-                      // The pointer may have gone on into the command menu.
-                      self.highlightedItem?.menu.map(self.isFolderMenu) ?? true
-                else { return }
-                self.restoreCommandsSubmenu()
+                guard let self else { return }
+                if let item = self.highlightedItem {
+                    self.restoreSubmenus(exceptLeadingTo: item)
+                } else {
+                    self.restoreLastSubmenu()
+                }
             }
         }
     }
 
-    private func restoreCommandsSubmenu() {
-        guard let attachment = commandsAttachment else { return }
-        commandsAttachment = nil
+    /// Keeps the command menus that `item` is in, and that of `item` itself.
+    private func restoreSubmenus(exceptLeadingTo item: NSMenuItem) {
+        while let attached = commandsAttachments.last?.item, !Self.isItem(item, in: attached) {
+            restoreLastSubmenu()
+        }
+    }
+
+    private func restoreLastSubmenu() {
+        guard let attachment = commandsAttachments.popLast() else { return }
         attachment.item.submenu = attachment.originalSubmenu
         updatePreview()
     }
@@ -286,9 +313,12 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         return menu
     }
 
-    private func populate(_ menu: NSMenu, withFolder folder: URL) {
+    /// Opening a package runs the app or opens the document, so its menu has no items that open it.
+    private func populate(_ menu: NSMenu, withFolder folder: URL, isPackage: Bool = false) {
         let showsIcons = AppSettings.showsIcons()
-        addHeader(to: menu, for: folder, showsIcons: showsIcons)
+        if !isPackage {
+            addHeader(to: menu, for: folder, showsIcons: showsIcons)
+        }
 
         let options = AppSettings.popupScanOptions()
         let entries: [DirectoryEntry]
@@ -337,12 +367,11 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             showDate(of: entry, sortedBy: options.sortOrder, onItemsFrom: firstIndex, in: menu)
         }
         if entries.count > limit {
+            let title = String(localized: "\(entries.count - limit) more items…")
             menu.addItem(.separator())
-            menu.addItem(actionItem(
-                title: String(localized: "\(entries.count - limit) more items…"),
-                url: folder,
-                action: #selector(openRemainingItems(_:))
-            ))
+            menu.addItem(isPackage
+                ? disabledItem(title)
+                : actionItem(title: title, url: folder, action: #selector(openRemainingItems(_:))))
         }
     }
 

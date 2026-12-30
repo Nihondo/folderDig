@@ -34,6 +34,20 @@ final class LocationTests: XCTestCase {
         XCTAssertFalse(FolderLinkResolver.isFolder(package.path))
     }
 
+    func testPackagesAreRecognized() throws {
+        let tree = try TemporaryTree()
+        let package = try tree.folder("Some.app")
+        let link = tree.root.appendingPathComponent("link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: package)
+
+        XCTAssertTrue(FolderLinkResolver.isPackage(package))
+        XCTAssertTrue(FolderLinkResolver.isPackage(link))
+        XCTAssertFalse(FolderLinkResolver.isPackage(try tree.folder("folder")))
+        // A file with the extension of a package is not one.
+        XCTAssertFalse(FolderLinkResolver.isPackage(try tree.file("File.app")))
+        XCTAssertFalse(FolderLinkResolver.isPackage(tree.root.appendingPathComponent("missing.app")))
+    }
+
     func testParentFolder() {
         func parent(_ path: String) -> String? {
             FolderLinkResolver.parentFolder(of: URL(fileURLWithPath: path))?.path
