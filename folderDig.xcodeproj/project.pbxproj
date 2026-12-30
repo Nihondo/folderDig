@@ -24,8 +24,10 @@
 		30190EA6DF1B301DF58ECEEE /* FolderLinkResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D229C1B6C623323C20FF06A /* FolderLinkResolver.swift */; };
 		4CE29826D6127CA41C224170 /* NSMenuItem+VisibleImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FC9F7B571C1EF48100D51E /* NSMenuItem+VisibleImage.swift */; };
 		512A2698DE265999489DB25F /* FolderDigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F05E7BD6015ED55CB61B04 /* FolderDigApp.swift */; };
+		59981A0AF5FB820B2030680A /* ListingDateText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229835E28EBD115A8CABAF86 /* ListingDateText.swift */; };
 		5BFCAB50C3AC95D59EFBAF33 /* WindowOwner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBDE96EFC0B32687B2A417C /* WindowOwner.swift */; };
 		5D027D3DA8EC12D9529B8141 /* ArchiveFileExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A67449C092EDB9C98EA8247 /* ArchiveFileExtractor.swift */; };
+		625214043B3096B476189D86 /* ListingDateTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D10AD935844F39C90591097 /* ListingDateTextTests.swift */; };
 		6740718A91D5074A85F25F0E /* ServicesMenu.strings in Resources */ = {isa = PBXBuildFile; fileRef = 40408CDFD240BC5E16DA11A3 /* ServicesMenu.strings */; };
 		6D0486A861673067CE2B4FDA /* NSMenuItem+VisibleImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FC9F7B571C1EF48100D51E /* NSMenuItem+VisibleImage.swift */; };
 		72A2338B0A8E4E33E742EDF5 /* PreviewPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4412DBB04D8C0C2A5B9233B2 /* PreviewPanelController.swift */; };
@@ -34,6 +36,7 @@
 		7CAAEB859143D86209C13490 /* FolderLinkResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D229C1B6C623323C20FF06A /* FolderLinkResolver.swift */; };
 		7E44F11F9FB8E76A1E272862 /* ModifierClickKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */; };
 		850E4CD8496BAA2CAEEF836A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DBF7D5739BEA78CFFD95A770 /* Localizable.xcstrings */; };
+		888C4EFBBB218507A4C1BE38 /* ListingDateText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229835E28EBD115A8CABAF86 /* ListingDateText.swift */; };
 		8A5C6BB663C2B4032A363117 /* DirectoryListingCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8BC95D4B7201B5A0AAC5757 /* DirectoryListingCache.swift */; };
 		8A8F718FE730CC8DDAE89698 /* ZipArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1851A923AFE18F7BC7FD8917 /* ZipArchive.swift */; };
 		8C5F92569EA5238AE0FA34D7 /* LocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7187C49BB48DB38FF631B006 /* LocationTests.swift */; };
@@ -74,12 +77,14 @@
 		0CE3AF2B6BB5244CBC42CDC9 /* ItemContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemContextMenu.swift; sourceTree = "<group>"; };
 		180E7DC66B0A8E49E3318227 /* FinderServiceProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderServiceProvider.swift; sourceTree = "<group>"; };
 		1851A923AFE18F7BC7FD8917 /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
+		229835E28EBD115A8CABAF86 /* ListingDateText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingDateText.swift; sourceTree = "<group>"; };
 		2C4A87995BCA7A8948998D77 /* ZipArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchiveTests.swift; sourceTree = "<group>"; };
 		2ED0E2E5397B1AE75DE78E52 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		317CE60E447A8FF0FE320849 /* MenuClickWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuClickWatcher.swift; sourceTree = "<group>"; };
 		333AF63970C7E0A4AF68CFBF /* PreviewPanelLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanelLayoutTests.swift; sourceTree = "<group>"; };
 		3740C73F2FA4EE0F2B3B7762 /* AppUpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateController.swift; sourceTree = "<group>"; };
 		3B3D0C7054EBAB063398B69A /* FinderSidebarLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSidebarLocations.swift; sourceTree = "<group>"; };
+		3D10AD935844F39C90591097 /* ListingDateTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingDateTextTests.swift; sourceTree = "<group>"; };
 		40832F37F31C75A96A7194A8 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
 		4412DBB04D8C0C2A5B9233B2 /* PreviewPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanelController.swift; sourceTree = "<group>"; };
 		4BBDE96EFC0B32687B2A417C /* WindowOwner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOwner.swift; sourceTree = "<group>"; };
@@ -141,6 +146,7 @@
 			children = (
 				6DE5C1F10ED652515BCE7D4E /* DirectoryListingCacheTests.swift */,
 				7F15ECD42AAB8254FDDF945C /* DirectoryScannerTests.swift */,
+				3D10AD935844F39C90591097 /* ListingDateTextTests.swift */,
 				7187C49BB48DB38FF631B006 /* LocationTests.swift */,
 				8EAAC0D98C149322A80F6232 /* LongPressTrackerTests.swift */,
 				57114D92B5D021AD36941117 /* ModifierClickKeysTests.swift */,
@@ -211,6 +217,7 @@
 			children = (
 				C8BC95D4B7201B5A0AAC5757 /* DirectoryListingCache.swift */,
 				FA8BE438751788DC398CB85E /* DirectoryScanner.swift */,
+				229835E28EBD115A8CABAF86 /* ListingDateText.swift */,
 				6D464AC0815E7E2387916133 /* LongPressTracker.swift */,
 				835DE2140F8F02EC8FEF45D8 /* ModifierClickKeys.swift */,
 				B9B35CB453FEF445AE741A84 /* PreviewPanelLayout.swift */,
@@ -451,6 +458,8 @@
 				78E57BC032FE16AE91A2A13B /* DirectoryScannerTests.swift in Sources */,
 				D27CA416DBBCAA72FA0AC77D /* FinderSidebarLocations.swift in Sources */,
 				7CAAEB859143D86209C13490 /* FolderLinkResolver.swift in Sources */,
+				888C4EFBBB218507A4C1BE38 /* ListingDateText.swift in Sources */,
+				625214043B3096B476189D86 /* ListingDateTextTests.swift in Sources */,
 				8C5F92569EA5238AE0FA34D7 /* LocationTests.swift in Sources */,
 				E81BE1B9EBF0993DE231B8BD /* LongPressTracker.swift in Sources */,
 				A787BA3C24EB77EC08DCD197 /* LongPressTrackerTests.swift in Sources */,
@@ -487,6 +496,7 @@
 				512A2698DE265999489DB25F /* FolderDigApp.swift in Sources */,
 				30190EA6DF1B301DF58ECEEE /* FolderLinkResolver.swift in Sources */,
 				20BCA77EC7211C48F0F63E28 /* ItemContextMenu.swift in Sources */,
+				59981A0AF5FB820B2030680A /* ListingDateText.swift in Sources */,
 				CEDC9AF55AFDE854626BED36 /* LongPressTracker.swift in Sources */,
 				AA74F505FEB8B37379A17337 /* MainRunLoop.swift in Sources */,
 				8C858DA2CC8621750CDB41F1 /* MenuClickWatcher.swift in Sources */,

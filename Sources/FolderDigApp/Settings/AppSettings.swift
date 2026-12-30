@@ -10,6 +10,7 @@ enum AppSettings {
         static let showsHiddenFiles = "showsHiddenFiles"
         static let foldersFirst = "foldersFirst"
         static let sortOrder = "sortOrder"
+        static let showsDates = "showsDates"
         static let showsIcons = "showsIcons"
         static let showsOpenFolderItem = "showsOpenFolderItem"
         static let showsParentFolderItem = "showsParentFolderItem"
@@ -27,6 +28,7 @@ enum AppSettings {
         static let showsHiddenFiles = false
         static let foldersFirst = true
         static let sortOrder = ListingSortOrder.name
+        static let showsDates = true
         static let showsIcons = true
         static let showsOpenFolderItem = true
         static let showsParentFolderItem = false
@@ -48,6 +50,7 @@ enum AppSettings {
             Key.showsHiddenFiles: Default.showsHiddenFiles,
             Key.foldersFirst: Default.foldersFirst,
             Key.sortOrder: Default.sortOrder.rawValue,
+            Key.showsDates: Default.showsDates,
             Key.showsIcons: Default.showsIcons,
             Key.showsOpenFolderItem: Default.showsOpenFolderItem,
             Key.showsParentFolderItem: Default.showsParentFolderItem,
@@ -84,6 +87,11 @@ enum AppSettings {
 
     static func showsIcons(from defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: Key.showsIcons)
+    }
+
+    /// Whether items show the date they are sorted by. Nothing is shown when sorting by name.
+    static func showsDates(from defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Key.showsDates)
     }
 
     /// Whether each folder menu starts with `Open "<name>"` (and its Option alternate).

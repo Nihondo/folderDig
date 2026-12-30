@@ -290,9 +290,10 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
         let showsIcons = AppSettings.showsIcons()
         addHeader(to: menu, for: folder, showsIcons: showsIcons)
 
+        let options = AppSettings.popupScanOptions()
         let entries: [DirectoryEntry]
         do {
-            entries = try scanner.listEntries(of: folder, options: AppSettings.popupScanOptions())
+            entries = try scanner.listEntries(of: folder, options: options)
         } catch {
             menu.addItem(disabledItem(String(localized: "Cannot Read Folder")))
             return
@@ -304,6 +305,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
 
         let limit = AppSettings.popupMaxItemsPerFolder()
         for entry in entries.prefix(limit) {
+            let firstIndex = menu.numberOfItems
             let url = URL(fileURLWithPath: entry.path, isDirectory: entry.isFolder)
             if entry.isFolder {
                 let item = NSMenuItem(title: entry.name, action: nil, keyEquivalent: "")
@@ -332,6 +334,7 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
                 menu.addItem(item)
                 menu.addItem(alternateRevealItem(for: url))
             }
+            showDate(of: entry, sortedBy: options.sortOrder, onItemsFrom: firstIndex, in: menu)
         }
         if entries.count > limit {
             menu.addItem(.separator())
@@ -356,7 +359,8 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
 
     /// Lists one folder of an archive; "" is its top level.
     private func addEntries(of folder: String, in archive: ZipArchive, to menu: NSMenu) {
-        let entries = archive.listEntries(of: folder, options: AppSettings.popupScanOptions())
+        let options = AppSettings.popupScanOptions()
+        let entries = archive.listEntries(of: folder, options: options)
         if entries.isEmpty {
             menu.addItem(disabledItem(String(localized: "No Items")))
             return
@@ -380,10 +384,23 @@ final class PopupMenuController: NSObject, NSMenuDelegate {
             }
             item.setAlwaysVisibleImage(showsIcons ? icon(for: entry) : nil)
             menu.addItem(item)
+            showDate(of: entry, sortedBy: options.sortOrder, onItemsFrom: menu.numberOfItems - 1, in: menu)
         }
         if entries.count > limit {
             menu.addItem(.separator())
             menu.addItem(disabledItem(String(localized: "\(entries.count - limit) more items…")))
+        }
+    }
+
+    /// Shows the date an entry is sorted by at the right of its items. The Option alternate gets it
+    /// too, so that the menu keeps its width.
+    private func showDate(
+        of entry: DirectoryEntry, sortedBy order: ListingSortOrder, onItemsFrom firstIndex: Int, in menu: NSMenu
+    ) {
+        guard AppSettings.showsDates(), let date = DirectoryScanner.sortDate(of: entry, order: order) else { return }
+        let text = ListingDateText.text(for: date)
+        for index in firstIndex..<menu.numberOfItems {
+            menu.item(at: index)?.badge = NSMenuItemBadge(string: text)
         }
     }
 

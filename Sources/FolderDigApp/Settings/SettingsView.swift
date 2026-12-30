@@ -91,6 +91,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.Key.showsHiddenFiles) private var showsHiddenFiles = AppSettings.Default.showsHiddenFiles
     @AppStorage(AppSettings.Key.foldersFirst) private var foldersFirst = AppSettings.Default.foldersFirst
     @AppStorage(AppSettings.Key.sortOrder) private var sortOrder = AppSettings.Default.sortOrder
+    @AppStorage(AppSettings.Key.showsDates) private var showsDates = AppSettings.Default.showsDates
     @AppStorage(AppSettings.Key.showsIcons) private var showsIcons = AppSettings.Default.showsIcons
     @AppStorage(AppSettings.Key.showsOpenFolderItem) private var showsOpenFolderItem = AppSettings.Default
         .showsOpenFolderItem
@@ -188,6 +189,8 @@ struct SettingsView: View {
                 Text("Date Modified").tag(ListingSortOrder.dateModified)
                 Text("Date Added").tag(ListingSortOrder.dateAdded)
             }
+            Toggle("Show dates", isOn: $showsDates)
+                .disabled(sortOrder == .name)
             Toggle("Show hidden files", isOn: $showsHiddenFiles)
             Toggle("Show folders first", isOn: $foldersFirst)
         }

@@ -39,7 +39,8 @@ public struct DirectoryScanner: Sendable {
         }
     }
 
-    private static func sortDate(of entry: DirectoryEntry, order: ListingSortOrder) -> Date? {
+    /// The date `order` sorts by, which the popup can also show; `nil` when sorting by name.
+    static func sortDate(of entry: DirectoryEntry, order: ListingSortOrder) -> Date? {
         switch order {
         case .name: nil
         case .dateModified: entry.modificationDate

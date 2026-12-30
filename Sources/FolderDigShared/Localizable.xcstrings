@@ -799,6 +799,16 @@
         }
       }
     },
+    "Show dates" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を表示"
+          }
+        }
+      }
+    },
     "Show folders first" : {
       "extractionState" : "stale",
       "localizations" : {
