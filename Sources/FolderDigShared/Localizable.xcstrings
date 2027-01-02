@@ -121,6 +121,7 @@
       }
     },
     "Access to Finder alone is not enough. In System Settings ▸ Privacy & Security ▸ System & App Protection Override, open folderDig and turn on “Control Your Entire Mac and All Apps”." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -964,6 +965,7 @@
       }
     },
     "Some apps only" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -1072,6 +1074,7 @@
       }
     },
     "When macOS asks, choose “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
