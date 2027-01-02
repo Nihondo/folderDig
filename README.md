@@ -23,7 +23,7 @@ folderDig lets you browse a folder's contents as a popup menu right in Finder. P
 1. Move `folderDig.app` to the **Applications** folder and open it. The settings window opens.
 2. When macOS shows **"Background Items Added"**, allow folderDig. You can also turn it on later in **System Settings ▸ General ▸ Login Items & Extensions**. folderDig runs a small background agent that listens for your trigger and shows the popup menu.
 3. Allow **Accessibility** when macOS asks. You can also click **Allow Accessibility…** in the **Opening** pane of the settings window and turn on folderDig in **System Settings ▸ Privacy & Security ▸ Accessibility**.
-   - **On macOS 27.3 or later**, this permission is called **System & App Protection Override**. Choose **Override System Protections**. Allowing only Finder with **Choose Apps** is not enough, because folderDig has to receive clicks before Finder does.
+   - **On macOS 27.3 or later**, this permission is called **System & App Protection Override**. Click **Allow Accessibility…** in the **Opening** pane, click **+** below the list, choose folderDig, and then choose **Override System Protections**. Allowing only Finder with **Choose Apps** is not enough, because folderDig has to receive clicks before Finder does.
    - This permission lets an app control your entire Mac. If you prefer not to allow it, you can still open the popup from the [Services menu](#3-services-menu-no-accessibility-permission-required).
 4. Check that everything is ready: the **General** pane shows a green dot (**Running**) for the background agent, and the **Opening** pane shows a green dot (**Allowed**) for Accessibility.
 5. **To use long press (recommended main trigger):** open the **Opening** pane and turn on **Open with a long press** (it is off by default; modifier-right-click is on by default).
@@ -175,7 +175,7 @@ When an update is installed, folderDig automatically restarts its background age
   - Check that **Use modifier-click** is on and **Accessibility** shows **Allowed** in the **Opening** pane.
   - Hold the **exact** keys shown next to **Shortcut** (holding an extra key, such as ⇧ when only ⌘ is set, shows Finder's menu).
   - If you just allowed Accessibility, wait a few seconds—folderDig detects the permission automatically.
-  - If **Accessibility** shows **Some apps only**, open folderDig in **System Settings ▸ Privacy & Security ▸ System & App Protection Override** and turn on **Control Your Entire Mac and All Apps**. Long press needs this too.
+  - If **Accessibility** shows **Some apps only**, open **System Settings ▸ Privacy & Security ▸ System & App Protection Override**, select folderDig in the list and remove it with **−**. Then add it again with **+** and choose **Override System Protections**. Long press needs this too.
   - Check that the background agent shows a green dot in the **General** pane. If not, click **Re-register Agent**.
 - **Clicking a folder item or right-clicking an item in the popup does nothing.**
   - Both features require **Accessibility** permission, even when the popup was opened via the Services menu.

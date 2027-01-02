@@ -120,13 +120,12 @@
         }
       }
     },
-    "Access to Finder alone is not enough. In System Settings ▸ Privacy & Security ▸ System & App Protection Override, open folderDig and turn on “Control Your Entire Mac and All Apps”." : {
-      "extractionState" : "stale",
+    "Access to Finder alone is not enough. Click “Allow Accessibility…”, select folderDig in the list and remove it with “−”. Then add it again with “+” and choose “Override System Protections”." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finder だけの許可では足りません。システム設定 ▸ プライバシーとセキュリティ ▸ システムとアプリの保護の上書き で folderDig を開き、「このMac全体とすべてのアプリを制御」をオンにしてください。"
+            "value" : "Finder だけの許可では足りません。「アクセシビリティを許可…」をクリックし、一覧で folderDig を選んで「−」で削除します。続けて「＋」から追加し直し、「システム保護を上書き」を選んでください。"
           }
         }
       }
@@ -225,6 +224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーを 1 つ以上選んでください。"
+          }
+        }
+      }
+    },
+    "Click “Allow Accessibility…”, then click “+” below the list, choose folderDig and “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「アクセシビリティを許可…」をクリックし、一覧の下の「＋」から folderDig を選んで「システム保護を上書き」を選んでください。「アプリを選択」で Finder を許可しても足りません。"
           }
         }
       }
@@ -1069,17 +1078,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バージョン %@"
-          }
-        }
-      }
-    },
-    "When macOS asks, choose “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS の確認画面では「システム保護を上書き」を選んでください。「アプリを選択」で Finder を許可しても足りません。"
           }
         }
       }

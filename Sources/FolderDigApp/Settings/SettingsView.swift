@@ -57,16 +57,17 @@ final class SettingsStatusModel {
     }
 
     /// How to allow all apps, or `nil` when nothing needs explaining. Before macOS 27.3 there is
-    /// only one switch.
+    /// only one switch. Since then macOS shows no prompt, and access to some apps cannot be widened
+    /// in place: the app must be removed from the list and added again (checked on 27.3.1).
     var accessibilityHint: LocalizedStringKey? {
         guard #available(macOS 27.3, *) else { return nil }
         switch accessibilityStatus {
         case .granted:
             return nil
         case .someAppsOnly:
-            return "Access to Finder alone is not enough. In System Settings ▸ Privacy & Security ▸ System & App Protection Override, open folderDig and turn on “Control Your Entire Mac and All Apps”."
+            return "Access to Finder alone is not enough. Click “Allow Accessibility…”, select folderDig in the list and remove it with “−”. Then add it again with “+” and choose “Override System Protections”."
         case .denied:
-            return "When macOS asks, choose “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder."
+            return "Click “Allow Accessibility…”, then click “+” below the list, choose folderDig and “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder."
         }
     }
 }
