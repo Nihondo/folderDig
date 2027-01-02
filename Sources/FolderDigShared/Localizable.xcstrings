@@ -121,6 +121,7 @@
       }
     },
     "Access to Finder alone is not enough. Click “Allow Accessibility…”, select folderDig in the list and remove it with “−”. Then add it again with “+” and choose “Override System Protections”." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -229,6 +230,7 @@
       }
     },
     "Click “Allow Accessibility…”, then click “+” below the list, choose folderDig and “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
