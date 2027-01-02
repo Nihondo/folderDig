@@ -2,7 +2,8 @@
 // Active CGEvent tap (agent only): a right-click with the configured modifier keys on a Finder folder
 // is swallowed, so Finder shows no menu, and the popup with the folder's contents opens instead.
 // When the keys include ⌃, a ⌃-click (left button) counts as well, because macOS treats it as a
-// secondary click. Other clicks pass through untouched. Requires Accessibility permission.
+// secondary click. Other clicks pass through untouched. Requires Accessibility permission for all
+// apps; access to Finder alone (possible since macOS 27.3) does not allow intercepting clicks.
 //
 // Long press (optional): a plain left press is passed to Finder and timed. If the button is still
 // down and the pointer has not moved when the time is up, and the press is on a Finder folder (Finder
@@ -54,7 +55,9 @@ final class ModifierClickMonitor {
     /// Installs the tap now or, until Accessibility permission is granted, retries periodically.
     func start() {
         let isAnyTriggerOn = AppSettings.modifierClickKeys() != nil || AppSettings.longPressDuration() != nil
-        if isAnyTriggerOn, !AXIsProcessTrusted(), !hasPromptedForAccessibility {
+        // With access to some apps only, the user has already made a choice; the settings window
+        // says what is missing.
+        if isAnyTriggerOn, AccessibilityPermission.status == .denied, !hasPromptedForAccessibility {
             hasPromptedForAccessibility = true
             AccessibilityPermission.request()
         }
@@ -70,7 +73,7 @@ final class ModifierClickMonitor {
 
     private func installTap() -> Bool {
         guard tap == nil else { return true }
-        guard AXIsProcessTrusted() else { return false }
+        guard AccessibilityPermission.status == .granted else { return false }
 
         let events: [CGEventType] = [
             .rightMouseDown, .rightMouseUp, .rightMouseDragged,
@@ -250,16 +253,36 @@ private struct UncheckedBox<Value>: @unchecked Sendable {
 /// Accessibility (TCC) permission needed by the event tap and the AX hit test.
 @MainActor
 enum AccessibilityPermission {
-    static var isGranted: Bool {
-        AXIsProcessTrusted()
+    enum Status {
+        case granted
+        /// Only the apps chosen by the user may be controlled (macOS 27.3 and later).
+        case someAppsOnly
+        case denied
+    }
+
+    /// Since macOS 27.3, `AXIsProcessTrusted()` can also be `true` when only some apps are allowed,
+    /// so access to all apps is checked separately.
+    static var status: Status {
+        guard AXIsProcessTrusted() else { return .denied }
+        if #available(macOS 27.3, *) {
+            let options = [
+                kAXTrustedCheckOptionTargetBundleIdentifier: kAXTrustedCheckTargetAllApplications,
+            ] as CFDictionary
+            return AXIsProcessTrustedWithOptions(options) ? .granted : .someAppsOnly
+        }
+        return .granted
     }
 
     /// Shows the system prompt that adds folderDig to the Accessibility list.
     static func request() {
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
+        var options: [CFString: Any] = ["AXTrustedCheckOptionPrompt" as CFString: true]
+        if #available(macOS 27.3, *) {
+            options[kAXTrustedCheckOptionTargetBundleIdentifier] = kAXTrustedCheckTargetAllApplications
+        }
+        _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
     }
 
+    /// Opens the Accessibility list, called System & App Protection Override since macOS 27.3.
     static func openSettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)

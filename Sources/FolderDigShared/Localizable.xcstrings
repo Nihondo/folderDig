@@ -120,6 +120,16 @@
         }
       }
     },
+    "Access to Finder alone is not enough. In System Settings ▸ Privacy & Security ▸ System & App Protection Override, open folderDig and turn on “Control Your Entire Mac and All Apps”." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder だけの許可では足りません。システム設定 ▸ プライバシーとセキュリティ ▸ システムとアプリの保護の上書き で folderDig を開き、「このMac全体とすべてのアプリを制御」をオンにしてください。"
+          }
+        }
+      }
+    },
     "Accessibility" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -953,6 +963,16 @@
         }
       }
     },
+    "Some apps only" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部のアプリのみ"
+          }
+        }
+      }
+    },
     "Sort by" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1047,6 +1067,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バージョン %@"
+          }
+        }
+      }
+    },
+    "When macOS asks, choose “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS の確認画面では「システム保護を上書き」を選んでください。「アプリを選択」で Finder を許可しても足りません。"
           }
         }
       }

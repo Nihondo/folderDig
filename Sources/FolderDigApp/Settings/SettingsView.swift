@@ -9,12 +9,12 @@ import SwiftUI
 @Observable
 final class SettingsStatusModel {
     private(set) var agentStatus: SMAppService.Status = .notRegistered
-    private(set) var isAccessibilityGranted = false
+    private(set) var accessibilityStatus: AccessibilityPermission.Status = .denied
     private(set) var lastError: String?
 
     func refresh() {
         agentStatus = AgentRegistration.status
-        isAccessibilityGranted = AccessibilityPermission.isGranted
+        accessibilityStatus = AccessibilityPermission.status
     }
 
     func requestAccessibility() {
@@ -45,6 +45,28 @@ final class SettingsStatusModel {
         case .notRegistered: String(localized: "Not registered")
         case .notFound: String(localized: "Not found")
         @unknown default: String(localized: "Unknown")
+        }
+    }
+
+    var accessibilityStatusText: String {
+        switch accessibilityStatus {
+        case .granted: String(localized: "Allowed")
+        case .someAppsOnly: String(localized: "Some apps only")
+        case .denied: String(localized: "Not allowed")
+        }
+    }
+
+    /// How to allow all apps, or `nil` when nothing needs explaining. Before macOS 27.3 there is
+    /// only one switch.
+    var accessibilityHint: LocalizedStringKey? {
+        guard #available(macOS 27.3, *) else { return nil }
+        switch accessibilityStatus {
+        case .granted:
+            return nil
+        case .someAppsOnly:
+            return "Access to Finder alone is not enough. In System Settings ▸ Privacy & Security ▸ System & App Protection Override, open folderDig and turn on “Control Your Entire Mac and All Apps”."
+        case .denied:
+            return "When macOS asks, choose “Override System Protections”. Access through “Choose Apps” is not enough, even for Finder."
         }
     }
 }
@@ -262,11 +284,14 @@ struct SettingsView: View {
         Section {
             LabeledContent("Accessibility") {
                 HStack {
-                    statusDot(status.isAccessibilityGranted)
-                    Text(status.isAccessibilityGranted ? "Allowed" : "Not allowed")
+                    statusDot(status.accessibilityStatus == .granted)
+                    Text(status.accessibilityStatusText)
                 }
             }
-            if !status.isAccessibilityGranted {
+            if status.accessibilityStatus != .granted {
+                if let hint = status.accessibilityHint {
+                    Text(hint)
+                }
                 HStack {
                     Spacer()
                     Button("Allow Accessibility…") { status.requestAccessibility() }

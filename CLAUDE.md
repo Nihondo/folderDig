@@ -43,7 +43,8 @@ Services menu ─────NSServices─────▶   ├ ModifierClickMon
   - Right and left buttons have separate swallow states (`isSwallowingRightClick` / `isSwallowingLeftClick`).
   - On a match it swallows the whole click and calls `PopupMenuController.show(for:)` asynchronously. Every other event passes through unchanged.
   - It re-enables itself on `tapDisabledByTimeout` / `tapDisabledByUserInput`.
-- The tap and the AX hit test need **Accessibility** permission. At start the agent prompts once if `AppSettings.modifierClickKeys()` is not `nil`. Until permission is granted, it retries `installTap()` every 3 s. The permission is tied to the code signature, so builds must be team-signed.
+- The tap and the AX hit test need **Accessibility** permission. At start the agent prompts once if a trigger is on and the permission is `.denied`. Until permission is granted, it retries `installTap()` every 3 s. The permission is tied to the code signature, so builds must be team-signed.
+- **Per-app permission (macOS 27.3, 2027-01-02, GitHub issue #1).** The permission is now called System & App Protection Override, and the user can allow control of chosen apps only. `AXIsProcessTrusted()` can be `true` then (AXUIElement.h), so the settings said **Allowed** although the triggers did not work. `AccessibilityPermission.status` therefore has three values: `.granted` (all apps, checked with `kAXTrustedCheckTargetAllApplications`), `.someAppsOnly` and `.denied`. Do not use `AXIsProcessTrusted()` alone to decide whether the tap can work. Finder alone is not enough. Measured on 27.3.1 with a test app that could control Finder only: `CGEvent.tapCreate` succeeds and the tap reports itself enabled, but it receives no event at all, not even over Finder; the AX hit test on Finder works, also through the system-wide element. So a successful `tapCreate` proves nothing, and the tap is created only with `.granted`. Whether Input Monitoring in addition would make the tap work was not tested. The agent does not prompt for `.someAppsOnly`, because the user has already chosen; the settings explain what is missing. The URL anchor `Privacy_Accessibility` still means this pane (`Privacy_AccessibilityApps` is the separate new Accessibility pane).
 - `FinderItemLocator.folder(at:)` hit-tests with `AXUIElementCopyElementAtPosition` (0.2 s messaging timeout) and accepts only elements owned by Finder. Finder item elements expose `AXURL`, verified on macOS 27.2 for list/column items and desktop icons. The search walks up from the hit element:
   1. An element with `AXURL` is the item.
   2. `AXRow` / `AXCell` hold the URL on a descendant.
@@ -144,7 +145,7 @@ Removed: the `FolderDigFinderSync` target (`FinderSync`, `FinderMenuBuilder`, `M
 
 ## Build and test
 
-Requirements: Xcode 27+, XcodeGen, and an Apple Development certificate. Create `Configurations/DevelopmentTeam.local.xcconfig` (gitignored) containing `DEVELOPMENT_TEAM = <TEAM_ID>`. The build fails early without it, because an ad-hoc signature would lose the Accessibility permission on every build.
+Requirements: Xcode 27.3+ (the macOS 27.3 SDK has the per-app Accessibility constants), XcodeGen, and an Apple Development certificate. Create `Configurations/DevelopmentTeam.local.xcconfig` (gitignored) containing `DEVELOPMENT_TEAM = <TEAM_ID>`. The build fails early without it, because an ad-hoc signature would lose the Accessibility permission on every build.
 
 ```sh
 xcodegen generate
@@ -236,7 +237,12 @@ Verified on 2026-12-30 after the second review (docs/reviews, local only), with 
 
 Verified manually by the user with a Developer ID build of `d2d9455` in /Applications (2026-12-30): asked about the date badges, Paste Here (also in Dropbox, iCloud Drive and on an external disk), Show Package Contents, and the button held, the Space preview and ".." as before, the user reported no problems.
 
+Verified on 2027-01-02 with 72 unit tests and a scratch harness that drew the real `SettingsView` with each `AccessibilityPermission.Status`: the three texts fit. On macOS 27.3.1 with permission for all apps, the all-apps check returns `true` and the installed agent's tap is enabled after a restart. The two 27.3 constants are weakly linked, so older systems can start the app.
+
+Verified on 2027-01-02 on macOS 27.3.1 by the user with two test apps (own bundle IDs, so folderDig's permission was not touched): with Finder only, `AXIsProcessTrusted()` is `true` and the all-apps check `false`, at once and after a relaunch, which is `.someAppsOnly`; with the real `ModifierClickMonitor`, allowing all apps while it ran started the monitor within 2 s, and a modifier-click was detected without a restart.
+
 Not yet verified:
+- The settings window of folderDig itself with per-app permission.
 - `MenuClickWatcher.forgetMissedRelease` with a real mouse: it asks for the hardware button state (`.hidSystemState`), which the harness replaced.
 - Two real Services requests in a row in the interactive instance (`idleQuitTask`), and a sidebar tag with the name of a folder.
 - The `/Volumes` fix while the desktop lists a volume first (this order could not be reproduced).
